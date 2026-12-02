@@ -130,7 +130,7 @@ export default function Page() {
         <p>With the evaluation-aware sets, SimNPO and UNDIAL both reach 100% suppression on the three models we tested. Yet UNDIAL leaves general benchmarks unchanged (+0.1 points), while SimNPO loses 5.1 points from identical inputs.</p>
         <h2 id="implications"><span className="num">7</span>Implications</h2>
         <h3>The forget set is part of the method</h3>
-        <p>Unlearning results are usually reported for an algorithm. Ours suggest they belong to a pipeline made of a request, a curator, an unlearner and the edited model that comes out. The choice of forget set is one of the things to evaluate, alongside the algorithm. How should a pipeline that goes from request to data to update be scored from end to end?</p>
+        <p>Unlearning results are usually reported for an algorithm. Ours suggest they belong to a pipeline made of a request, a curator, an unlearner and the edited model that comes out. <span className="hl result">The choice of forget set is one of the things to evaluate, alongside the algorithm.</span> How should a pipeline that goes from request to data to update be scored from end to end?</p>
         <h3>Between too little and too much</h3>
         <p>Search underspecifies a work, and the evaluation windows overspecify it. Somewhere between them is a forget set whose effect stays local after the update. Signals from the corpus footprint, model-specific extraction profiles, influence estimates or datamodels could all help find it. Which examples suppress the target without taking everything nearby with it?</p>
         <h3>Beyond verbatim</h3>
