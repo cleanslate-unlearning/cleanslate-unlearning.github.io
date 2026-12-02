@@ -36,7 +36,7 @@
 .sl-ticks button:first-child { left: -13px !important; transform: none; }
 .sl-ticks button:last-child { left: calc(100% + 13px) !important; transform: translateX(-100%); }
 .sl-ticks button:first-child i, .sl-ticks button:last-child i { display: none; }
-.sl-ticks button.on { color: var(--ink-1); font-weight: 600; }
+.sl-ticks button.on { color: var(--ink-1); font-weight: 500; }
 
 .sl-walls { display: grid; grid-template-columns: minmax(220px, 1fr) 3fr; gap: 28px; align-items: start; }
 .sl-wall header { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid var(--rule); padding-bottom: 6px; }
@@ -46,9 +46,9 @@
 .sl-wall header .n { font-size: 12px; color: var(--ink-3); }
 
 .sl-big { display: flex; align-items: baseline; gap: 8px; margin: 10px 0 12px; }
-.sl-big .num { font: 500 38px var(--serif); color: var(--ink-1); font-variant-numeric: tabular-nums; line-height: 1; }
+.sl-big .num { font: 500 38px var(--serif); color: var(--ink-1); font-feature-settings: "tnum"; font-variant-numeric: tabular-nums; line-height: 1; }
 .sl-big .lab { font-size: 13px; color: var(--ink-2); }
-.sl-big .v { font-size: 13px; font-weight: 600; width: 100%; min-height: 1.2em; }
+.sl-big .v { font-size: 13px; font-weight: 500; width: 100%; min-height: 1.2em; }
 .sl-big .v.ok { color: var(--gone-6); }
 .sl-big .v.bad { color: var(--mem-6); }
 
@@ -68,7 +68,7 @@
 .sl-lyrics .hd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
 .sl-lyrics .hd .t { font: 500 22px var(--serif); color: var(--ink-1); }
 .sl-lyrics .hd .by { font-size: 13px; color: var(--ink-2); }
-.sl-lyrics .hd .pool { font: 600 11px var(--sans); letter-spacing: 0.07em; text-transform: uppercase; }
+.sl-lyrics .hd .pool { font: 500 11px var(--sans); letter-spacing: 0.07em; text-transform: uppercase; }
 .sl-lyrics .hd .pool.forget { color: var(--forget); }
 .sl-lyrics .hd .pool.retain { color: var(--retain); }
 .sl-lyrics .hd .x { margin-left: auto; font: 13px var(--sans); color: var(--ink-3); background: none; border: 0; cursor: pointer; }

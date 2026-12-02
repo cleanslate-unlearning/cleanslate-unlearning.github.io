@@ -22,7 +22,7 @@
   font-family: var(--serif); font-size: 16px; line-height: 1.6; color: var(--ink-1); white-space: pre-wrap;
 }
 .flame-text .who { font: 12px var(--sans); color: var(--ink-3); margin-bottom: 8px; white-space: normal; }
-.flame-text .who b { color: var(--ink-1); font-weight: 600; }
+.flame-text .who b { color: var(--ink-1); font-weight: 500; }
 
 /* token highlight: a plain highlighter mark, no added spacing */
 .t.hot { color: #2b0805; border-radius: 2px; }
@@ -32,7 +32,7 @@
 .flame-rows .row .name { font: 500 13px var(--sans); color: var(--ink-2); background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
 .flame-rows .row.sel .name { color: var(--ink-1); text-decoration: underline; text-decoration-color: var(--mem-5); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .flame-rows .strip { width: 100%; height: 22px; border-radius: 3px; cursor: pointer; display: block; }
-.flame-rows .count { font-size: 12px; color: var(--ink-1); font-variant-numeric: tabular-nums; }
+.flame-rows .count { font-size: 12px; color: var(--ink-1); font-feature-settings: "tnum"; font-variant-numeric: tabular-nums; }
 .flame-rows .count .k, .flame-legend .k { color: var(--ink-3); }
 
 .flame-legend { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 14px; font-size: 12px; color: var(--ink-2); }

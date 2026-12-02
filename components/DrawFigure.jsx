@@ -52,9 +52,9 @@ function DrawIt({ d }) {
 
   return (
     <section className="dr-1">
-      <h3 className="dr-q">On average, about {avg}% of a hit song’s words already appear in other text in the training data, from quotes and copies to everyday phrases.</h3>
+      <h3 className="dr-q">On average, about {avg}% of a hit song’s text already appears elsewhere in the training data, from quotes and copies to everyday phrases.</h3>
       <div className="dr-chart" ref={wrap}>
-        <svg width={W} height={H} role="img" aria-label="Median share of a song's words found elsewhere in the training data, by year">
+        <svg width={W} height={H} role="img" aria-label="Median share of a song's text found elsewhere in the training data, by year">
           {[0, 0.1, 0.2, 0.3, 0.4, 0.5].map((v) => (
             <g key={v}>
               <line x1={P.l} x2={W - P.r} y1={yv(v)} y2={yv(v)} className="grid" />
@@ -79,12 +79,12 @@ function DrawIt({ d }) {
             );
           })}
           <g className="note">
-            <circle cx={x(end.y)} cy={yv(end.v)} r="5" />
-            <text x={x(end.y) - 10} y={yv(end.v) + 22} textAnchor="end">{end.y}: {Math.round(end.v * 100)}%</text>
+            <circle cx={x(end.y)} cy={yv(end.raw)} r="5" />
+            <text x={x(end.y) - 10} y={yv(end.raw) + 22} textAnchor="end">{end.y}: {Math.round(end.raw * 100)}%</text>
           </g>
         </svg>
       </div>
-      <p className="dr-sub">Share of each song’s words covered by 5+ word sequences that also occur elsewhere in Dolmino. Line: median song (3-year average); band: middle half of songs; dots: each year. Year = Billboard year-end chart.</p>
+      <p className="dr-sub">Share of each song’s text covered by runs of five or more words that also occur elsewhere in Dolmino. The line is the median song (3-year average), the band is the middle half of songs, and the dots are the median for each year. Year is the Billboard year-end chart.</p>
     </section>
   );
 }
@@ -138,7 +138,7 @@ function Borrowed() {
   return (
     <section className="dr-2">
       <h3 className="dr-q">These songs came out after the training data was collected. Their words were already in it.</h3>
-      <p className="dr-src"><img src="dolmino.png" alt="Dolmino" height="18" /> Documents from OLMo 3’s mid-training data, collected before December 2024.</p>
+      <p className="dr-src"><img src="dolmino.png" alt="Dolmino" height="18" /> Documents from Olmo 3’s mid-training data, collected before December 2024.</p>
       <div className="pairs">
         {PAPER.map((p) => {
           const hit = docs?.[p.phrase];

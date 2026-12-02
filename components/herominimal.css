@@ -1,0 +1,35 @@
+.hm { display: grid; grid-template-columns: minmax(0px, 0.78fr) 24px minmax(0px, 1fr) 70px minmax(0px, 1.45fr); align-items: stretch; gap: 0px 8px; font-family: var(--sans); }
+.hm-req, .hm-arrow, .hm-step { align-self: center; }
+.hm-step { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12.5px; color: var(--ink-2); }
+.hm-step .hm-arrow { width: 40px; height: 12px; }
+.hm-cap { grid-column: 5; }
+.hm-arrow { width: 24px; height: 12px; color: var(--ink-3); }
+.hm-req img { display: block; border-radius: 3px; margin-bottom: 10px; }
+.hm-req p { margin: 0px; font-size: 14px; line-height: 1.4; color: var(--ink-1); }
+.hm-cur { contain: size; border: 2.5px solid var(--mem-5); border-radius: 8px; padding: 4px 10px; text-align: center; background: rgb(255, 255, 255); display: flex; flex-direction: column; justify-content: center; }
+.hm-q { font-size: 14.5px; line-height: 1.35; font-weight: 500; color: var(--ink-1); }
+.hm-hay { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin: 10px 2px 0px; }
+.hm-hay i { display: block; height: 9px; border-radius: 2px; background: var(--blank); }
+.hm-hay i.hit { background: var(--mem-3); }
+.hm-skip { margin-top: 9px; font-size: 12.5px; white-space: nowrap; color: var(--mem-6); }
+.hm-shelf { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.hm-shelf .t { position: relative; aspect-ratio: 1 / 1; border-radius: 3px; overflow: hidden; }
+.hm-shelf .t img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hm-shelf .t.gone img { filter: grayscale(1) contrast(0.8); opacity: 0.4; }
+.hm-shelf .t.gone.req img { opacity: 0.45; }
+.hm-shelf .t.gone { --tint: var(--ink-3); }
+.hm-shelf .t.gone.req { --tint: var(--gone-5); }
+.hm-shelf .t.gone::after { content: ""; position: absolute; inset: 0px; border-radius: 3px; background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.7) 0 1px, transparent 1px 6px),
+    color-mix(in srgb, var(--tint) 40%, transparent); }
+.hm-cap { margin-top: 10px; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+@media (max-width: 640px) {
+  .hm { grid-template-columns: 1fr; gap: 12px;}
+  .hm-cur { contain: none; padding: 12px;}
+  .hm-cap { grid-column: 1;}
+  .hm-arrow { transform: rotate(90deg); justify-self: center;}
+  .hm-step { flex-direction: row; justify-content: center; gap: 8px;}
+  .hm-step .hm-arrow { width: 24px;}
+  .hm-shelf { grid-template-columns: repeat(8, 1fr);}
+}
+.hm-shelf .t.req { outline: 2.5px solid var(--gone-5); outline-offset: 2px; overflow: visible; }
+.hm-shelf .t.req img, .hm-shelf .t.req::after { border-radius: 3px; }

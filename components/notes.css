@@ -1,6 +1,6 @@
 /* note marks: a small raised number, quiet until hovered */
 .nm {
-  font: 600 11px var(--sans); color: var(--link); background: none; border: 0; padding: 0 1px; margin: 0 1px 0 0;
+  font: 500 11px var(--sans); color: var(--link); background: none; border: 0; padding: 0 1px; margin: 0 1px 0 0;
   vertical-align: super; line-height: 0; cursor: pointer;
 }
 .nm:hover, .nm.on { text-decoration: underline; text-underline-offset: 2px; }
@@ -10,7 +10,7 @@
   float: right; clear: right; width: 220px; margin: 0.3em -260px 0 0;
   font: 13px/1.5 var(--sans); color: var(--ink-2);
 }
-.sidenote .sn-n { font-weight: 600; color: var(--ink-3); margin-right: 2px; }
+.sidenote .sn-n { font-weight: 500; color: var(--ink-3); margin-right: 2px; }
 /* …and opened in place by a tap when there isn't */
 @media (max-width: 1220px) {
   .sidenote { display: none; float: none; width: auto; margin: 0; }
