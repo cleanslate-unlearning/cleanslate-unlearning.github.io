@@ -4,7 +4,9 @@
 .hd h1 { font-size: var(--fs-display); line-height: 1.12; font-weight: 500; letter-spacing: -0.015em; margin: 0px; text-wrap: balance; }
 .hd-authors { font-size: 15px; line-height: 1.5; color: var(--ink-1); margin-top: 14px; }
 .hd-affil { font-size: 13.5px; line-height: 1.5; color: var(--ink-3); margin-top: 2px; }
-.hd-affil span { margin-left: 10px; }
+.hd-affil span { margin-left: 10px; white-space: nowrap; }
+.hd-affil span.u { margin-left: 0; }
+@media (max-width: 640px) { .hd-affil span.u { display: block; } .hd-affil span.u + span { margin-left: 0; } }
 .hd-card { display: flex; align-items: center; justify-content: center; flex: 1 1 0%; width: 56px; color: var(--ink-1); text-decoration: none; transition: transform 0.15s; }
 .hd-card:hover { transform: translateY(-1px); }
 .hd-card svg { flex: 0 0 auto; color: var(--ink-1); }

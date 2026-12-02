@@ -1,40 +1,45 @@
-/* NeurIPS poster pill: floats above the title, scrolls away with the page */
+/* NeurIPS poster note: a big token box (ink outline, red offset shadow, square corners), full column width.
+   It hops every few seconds so it catches the eye. */
 .pp {
-  position: absolute; top: 18px; left: 50%; transform: translateX(-50%); z-index: 20;
-  display: flex; align-items: center; max-width: calc(100vw - 32px);
-  background: var(--paper); border-radius: 999px; box-shadow: 0 0 0 1px var(--rule), 0 4px 14px rgba(20, 20, 20, 0.08);
-  animation: pp-in 500ms cubic-bezier(.2,.8,.2,1) 300ms both;
+  position: relative; display: flex; align-items: flex-start; gap: 14px; width: 100%; box-sizing: border-box;
+  margin: 0 0 28px; padding: 14px 8px 14px 16px;
+  background: #fff; border: 2px solid var(--ink-1); box-shadow: 4px 4px 0 var(--mem-5);
+  animation: pp-hop 5s cubic-bezier(.3,.7,.3,1) 1.2s infinite;
 }
-.pp-link {
-  display: flex; align-items: center; gap: 9px; padding: 7px 6px 7px 14px; min-width: 0;
-  font: 13px/1.3 var(--sans); color: var(--ink-2); text-decoration: none; white-space: nowrap;
+.pp:hover { animation-play-state: paused; }
+.pp-logo { flex: none; width: 52px; height: 52px; }
+.pp-txt { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.pp-hi { font: 500 16px/1.4 var(--sans); color: var(--ink-1); }
+.pp-when { font: 14px/1.5 var(--sans); color: var(--ink-2); }
+.pp-when a { color: var(--mem-6); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--mem-2); }
+.pp-when a:hover { text-decoration-color: var(--mem-6); }
+.pp-cal { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.pp-k { font-size: 12.5px; color: var(--ink-3); margin-right: 2px; }
+.pp-when .nw { white-space: nowrap; }
+.pp-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  font: 500 12.5px var(--sans); color: var(--ink-1); background: #fff; cursor: pointer; text-decoration: none;
+  padding: 4px 9px; border: 1.5px solid var(--ink-1); box-shadow: 2px 2px 0 #9aa0a8;
+  transition: transform 120ms ease, box-shadow 120ms ease;
 }
-.pp-link b { color: var(--ink-1); font-weight: 500; }
-.pp-link:hover .pp-long, .pp-link:hover .pp-short { color: var(--ink-1); }
-.pp-link > span:not(.pp-dot) { overflow: hidden; text-overflow: ellipsis; }
-.pp-dot {
-  flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--mem-5);
-  box-shadow: 0 0 0 0 var(--mem-5); animation: pp-pulse 2s ease-out infinite;
+.pp-btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 #9aa0a8; }
+.pp-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #9aa0a8; }
+.pp-x { flex: none; margin-top: -6px; padding: 4px 8px; background: none; border: 0; font: 20px/1 var(--sans); color: var(--ink-3); cursor: pointer; }
+.pp-x:hover { color: var(--ink-1); }
+@keyframes pp-hop {
+  0%, 14%, 100% { transform: none; box-shadow: 4px 4px 0 var(--mem-5); }
+  4% { transform: translate(-3px, -5px); box-shadow: 7px 9px 0 var(--mem-5); }
+  8% { transform: translate(0, 0); box-shadow: 4px 4px 0 var(--mem-5); }
+  11% { transform: translate(-1px, -2px); box-shadow: 5px 6px 0 var(--mem-5); }
 }
-.pp-arrow { flex: none; fill: none; stroke: var(--ink-3); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 150ms ease; }
-.pp-link:hover .pp-arrow { transform: translateX(2px); stroke: var(--ink-1); }
-.pp-x {
-  flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin-right: 4px;
-  background: none; border: 0; border-radius: 50%; color: var(--ink-3); cursor: pointer;
-}
-.pp-x:hover { background: var(--paper-2); color: var(--ink-1); }
-.pp-x svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
-.pp-short { display: none; }
+@media (prefers-reduced-motion: reduce) { .pp { animation: none; } }
 @media (max-width: 640px) {
-  .pp { position: relative; top: 0; left: 0; transform: none; width: max-content; margin: 12px auto -14px; animation-name: pp-in-m; }
-  .pp-long { display: none; }
-  .pp-short { display: inline; }
-  .pp-link { font-size: 12.5px; padding-left: 12px; }
+  .pp { gap: 12px; padding: 12px 4px 12px 12px; }
+  .pp-logo { width: 40px; height: 40px; }
+  .pp-x { margin-top: -4px; padding: 2px 6px; }
+  .pp-hi { font-size: 15px; }
+  .pp-when { font-size: 13.5px; }
+  .pp-btn { font-size: 12px; padding: 4px 8px; }
+  .pp-k { flex-basis: 100%; margin-bottom: -2px; }
+  .pp-cal { margin-left: -52px; }
 }
-@keyframes pp-in { from { opacity: 0; transform: translate(-50%, -8px); } }
-@keyframes pp-in-m { from { opacity: 0; transform: translateY(-8px); } }
-@keyframes pp-pulse {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--mem-5) 55%, transparent); }
-  70%, 100% { box-shadow: 0 0 0 7px transparent; }
-}
-@media (prefers-reduced-motion: reduce) { .pp, .pp-dot { animation: none; } }

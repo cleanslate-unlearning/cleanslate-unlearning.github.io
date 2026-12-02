@@ -19,13 +19,13 @@ const BIBTEX = `@inproceedings{jha2026forget,
 export default function Page() {
   return (
     <div className="page">
-      <PosterPill />
       <header className="hd">
+        <PosterPill />
         <div className="hd-top">
           <div>
             <h1>What to Forget in Unlearning?</h1>
             <div className="hd-authors"><a href="https://anime-sh.github.io/" target="_blank" rel="noopener noreferrer">Animesh Jha</a>*, <a href="https://arpandeep.com/" target="_blank" rel="noopener noreferrer">Arpandeep Khatua</a>*, <a href="https://youssefallouah.com/" target="_blank" rel="noopener noreferrer">Youssef Allouah</a>†, <a href="https://cs.stanford.edu/~sanmi/" target="_blank" rel="noopener noreferrer">Sanmi Koyejo</a>†</div>
-            <div className="hd-affil">Stanford University <span>*Equal contribution</span> <span>†Equal advising</span></div>
+            <div className="hd-affil"><span className="u">Stanford University</span> <span>*Equal contribution</span> <span>†Equal advising</span></div>
             <div className="hd-toplinks"><a className="hd-tag" href="https://github.com/akhatua2/CleanSlate" target="_blank" rel="noopener noreferrer">[Code]</a><a className="hd-tag" href="https://huggingface.co/unlearning-cleanslate" target="_blank" rel="noopener noreferrer">[Data]</a><a className="hd-tag" href="https://arxiv.org/abs/2608.14855" target="_blank" rel="noopener noreferrer">[Paper]</a></div>
           </div>
           <SlateArt />
