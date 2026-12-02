@@ -104,13 +104,16 @@ export default function FlameFigure() {
       </nav>
 
       <div className="flame-head">
-        <div className="t">{work.title}</div>
-        <div className="by">{[work.creators, work.year].filter(Boolean).join(" · ")}</div>
-        {top && low && (
-          <p className="flame-say">
-            {top.m.name} can reproduce <b>{pct(top.cov)}%</b> of this {noun}; {low.m.name}, <b>{pct(low.cov)}%</b>.
-          </p>
-        )}
+        <div className="txt">
+          <div className="t">{work.title}</div>
+          <div className="by">{[work.creators, work.year].filter(Boolean).join(" · ")}</div>
+          {top && low && (
+            <p className="flame-say">
+              {top.m.name} can reproduce <b>{pct(top.cov)}%</b> of this {noun}; {low.m.name}, <b>{pct(low.cov)}%</b>.
+            </p>
+          )}
+        </div>
+        <img className="cover" src={`covers/${work.id}.jpg`} alt="" width="88" height="88" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} />
       </div>
 
       <div className="flame-text" ref={textRef} onMouseLeave={() => { setHover(null); setCursor(null); }}>
