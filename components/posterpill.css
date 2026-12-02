@@ -1,11 +1,11 @@
 /* NeurIPS poster note: a big token box (ink outline, red offset shadow, square corners), full column width.
-   It hops every few seconds so it catches the eye. */
+   It keeps bouncing so it catches the eye (paused on hover so the buttons are easy to hit). */
 .pp {
   position: relative; display: flex; align-items: flex-start; gap: 14px; width: 100%; box-sizing: border-box;
   margin: 0 0 28px; padding: 14px 8px 14px 16px;
   background: #fff radial-gradient(circle, #d3d8de 0.9px, transparent 1.2px) 3px 3px / 9px 9px;
   border: 2px solid var(--ink-1); box-shadow: 4px 4px 0 var(--mem-5);
-  animation: pp-hop 5s cubic-bezier(.3,.7,.3,1) 1.2s infinite;
+  animation: pp-hop 2.2s ease-in-out 0.6s infinite;
 }
 .pp:hover { animation-play-state: paused; }
 .pp-logo { flex: none; width: 52px; height: 52px; }
@@ -28,11 +28,12 @@
 .pp-x { flex: none; margin-top: -6px; padding: 4px 8px; background: none; border: 0; font: 20px/1 var(--sans); color: var(--ink-3); cursor: pointer; }
 .pp-x:hover { color: var(--ink-1); }
 @keyframes pp-hop {
-  0%, 14%, 100% { transform: none; box-shadow: 4px 4px 0 var(--mem-5); }
-  4% { transform: translate(-3px, -5px); box-shadow: 7px 9px 0 var(--mem-5); }
-  8% { transform: translate(0, 0); box-shadow: 4px 4px 0 var(--mem-5); }
-  11% { transform: translate(-1px, -2px); box-shadow: 5px 6px 0 var(--mem-5); }
+  0%, 45%, 100% { transform: none; box-shadow: 4px 4px 0 var(--mem-5); }
+  15% { transform: translate(-2px, -6px); box-shadow: 6px 10px 0 var(--mem-5); }
+  30% { transform: none; box-shadow: 4px 4px 0 var(--mem-5); }
+  37% { transform: translate(-1px, -2px); box-shadow: 5px 6px 0 var(--mem-5); }
 }
+
 @media (prefers-reduced-motion: reduce) { .pp { animation: none; } }
 @media (max-width: 640px) {
   .pp { gap: 12px; padding: 12px 4px 12px 12px; }
