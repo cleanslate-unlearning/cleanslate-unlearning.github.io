@@ -129,7 +129,6 @@ function buildRounds(d) {
 const PAPER = [
   { k: "risk_it_all", t: "Risk It All", a: "Bruno Mars", y: 2026, phrase: "I could go on and on" },
   { k: "be_her", t: "Be Her", a: "Ella Langley", y: 2026, phrase: "the love of her life" },
-  { k: "fate_of_ophelia", t: "The Fate of Ophelia", a: "Taylor Swift", y: 2026, phrase: "the land, the sea, the sky" },
 ];
 
 function Borrowed() {
