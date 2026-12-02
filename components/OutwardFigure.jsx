@@ -1,211 +1,255 @@
 "use client";
-// Figure: outward diffusion as a cluster map. Every point is one of the 147 mid-training
-// documents that copy at least five words of Never Gonna Give You Up, grouped by where it
-// came from. Filled points copy a whole line or more; hollow ones share only a short,
-// common phrase. Pages we photographed sit on the map at their point. Click to open.
+// Figure: where one song's text lives in the training data. Every dot is one of the 147
+// mid-training documents that share at least five consecutive words with Never Gonna Give You Up.
+// x: the line of the song the shared words come from (lines in order of first appearance, so a
+// repeated chorus counts once). y: the document's source. Filled dots copy a whole line or more;
+// hollow ones share only a short, common phrase. Pages we photographed sit in a gallery below,
+// each tied to its dot.
 import { useEffect, useMemo, useRef, useState } from "react";
 import "./outward.css";
 
-// cluster centres in a unit box (x, y), laid out like a 2-D projection
-const CENTRES = {
-  Code: [0.22, 0.27],
-  Reddit: [0.5, 0.12],
-  "Entertainment & games": [0.78, 0.29],
-  "Literature & fiction": [0.87, 0.68],
-  "Other web": [0.62, 0.76],
-  "Synthetic Q&A": [0.36, 0.76],
-  "Instruction data": [0.17, 0.66],
-};
-const HUB = [0.5, 0.5];
-// where a cluster's single page card goes (radians, screen coords): into the nearest free space
-const LONE = { Code: Math.PI, Reddit: 0, "Other web": Math.PI / 2 };
-// phones: same map, re-laid out for a tall screen
-const CENTRES_M = {
-  Reddit: [0.3, 0.135],
-  "Entertainment & games": [0.73, 0.2],
-  Code: [0.24, 0.32],
-  "Literature & fiction": [0.78, 0.37],
-  "Synthetic Q&A": [0.27, 0.74],
-  "Other web": [0.74, 0.73],
-  "Instruction data": [0.5, 0.9],
-};
-const COLORS = {
-  Code: "#3f7cc9",
-  Reddit: "#ea4335",
-  "Entertainment & games": "#2ea85a",
-  "Literature & fiction": "#9fc1ea",
-  "Other web": "#858c97",
-  "Synthetic Q&A": "#ff9a91",
-  "Instruction data": "#93d9a4",
-};
+// sections of the song, as ranges of line index (lines in order of first appearance)
+const SECTIONS = [
+  { name: "Verse 1", short: "Verse", a: 0, b: 3 },
+  { name: "Pre-chorus", short: "Pre", a: 4, b: 5 },
+  { name: "Chorus", short: "Chorus", a: 6, b: 11 },
+  { name: "Verse 2", short: "Verse", a: 12, b: 15 },
+  { name: "Pre-chorus", short: "Pre", a: 16, b: 17 },
+];
+const NLINES = 18;
 
-function rnd(s, k) {
+const href = (p) => (p.arch ? `https://web.archive.org/web/${p.arch.replaceAll("-", "")}/${p.url}` : p.url);
+
+function rnd(s) {
   let h = 2166136261;
-  for (const ch of s + k) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   return ((h >>> 0) % 10000) / 10000;
 }
 
 export default function OutwardFigure() {
   const [pts, setPts] = useState(null);
-  const [tip, setTip] = useState(null);
+  const [tip, setTip] = useState(null); // {p, x, y} on hover, {p, sheet: true} on touch
+  const [hl, setHl] = useState(null); // ix of the document whose dot and page card are linked
+  const [touch, setTouch] = useState(false);
+  const [W, setW] = useState(680);
   const box = useRef(null);
-  const [W, setW] = useState(900);
 
   useEffect(() => { fetch("data/scatter.json").then((r) => r.json()).then(setPts); }, []);
+  useEffect(() => { setTouch(window.matchMedia("(hover: none)").matches); }, []);
   useEffect(() => {
-    const ro = new ResizeObserver(() => setW(box.current?.clientWidth ?? 900));
-    if (box.current) ro.observe(box.current);
+    const el = box.current;
+    if (!el) return;
+    setW(el.clientWidth);
+    const ro = new ResizeObserver(() => setW(el.clientWidth));
+    ro.observe(el);
     return () => ro.disconnect();
   }, [pts]);
 
-  const narrow = W < 640;
-  const H = narrow ? Math.round(W * 1.75) : Math.round(Math.min(680, W * 0.62));
-  const C = narrow ? CENTRES_M : CENTRES;
+  const narrow = W < 560;
+  const dot = narrow ? 8 : 9; // dot diameter
+  const L = narrow ? 2 : 150; // left margin: band labels sit here on desktop, inside the band on phones
+  const R = 4;
+  const cw = (W - L - R) / NLINES; // width of one song line
+  const xOf = (at) => L + (at + 0.5) * cw;
 
-  // place each document around its cluster centre on a sunflower spiral, with a little noise
-  const placed = useMemo(() => {
-    if (!pts) return [];
+  // each source is a band; inside it, documents pack around their song line and any that
+  // collide are pushed apart, so clusters stay round and dots never overlap
+  const layout = useMemo(() => {
+    if (!pts) return null;
     const byG = {};
     for (const p of pts) (byG[p.g] ??= []).push(p);
-    const out = [];
-    for (const [g, list] of Object.entries(byG)) {
-      const [cx, cy] = C[g];
-      const spread = narrow ? 0.026 : 0.02;
-      list
-        .sort((a, b) => (b.shot ? 1 : 0) - (a.shot ? 1 : 0) || b.w - a.w)
-        .forEach((p, i) => {
-          const r = spread * Math.sqrt(i + 0.6) * (1 + 0.35 * (rnd(String(p.ix), "r") - 0.5));
-          const t = i * 2.39996 + rnd(String(p.ix), "t") * 0.6;
-          out.push({ ...p, x: cx + r * Math.cos(t) * (narrow ? 1.25 : 1), y: cy + r * Math.sin(t) * (narrow ? 0.62 : 1.7) });
+    const groups = Object.entries(byG).sort((a, b) => b[1].length - a[1].length);
+    const step = dot * 0.68;
+    const minD = dot + 1.2;
+    const labelH = narrow ? 18 : 0;
+    let y0 = 0;
+    const bands = [], dots = [];
+    for (const [g, list] of groups) {
+      const cells = {};
+      for (const p of list) (cells[p.at] ??= []).push(p);
+      const biggest = Math.max(...Object.values(cells).map((c) => c.length));
+      const h = labelH + Math.max(34, Math.ceil(2 * step * Math.sqrt(biggest) + dot + 12));
+      const cy = y0 + labelH + (h - labelH) / 2;
+      const mine = [];
+      for (const [at, c] of Object.entries(cells)) {
+        c.sort((a, b) => (b.real ? 1 : 0) - (a.real ? 1 : 0) || b.w - a.w).forEach((p, i) => {
+          const r = step * Math.sqrt(i + (i ? 0.5 : 0));
+          const t = i * 2.39996 + rnd(String(p.ix)) * 0.4;
+          mine.push({ p, tx: xOf(+at), x: xOf(+at) + r * Math.cos(t), y: cy + r * Math.sin(t) });
         });
+      }
+      const top = y0 + labelH + dot / 2 + 3, bot = y0 + h - dot / 2 - 3;
+      for (let it = 0; it < 80; it++) {
+        for (let i = 0; i < mine.length; i++)
+          for (let j = i + 1; j < mine.length; j++) {
+            const a = mine[i], b = mine[j];
+            const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.01;
+            if (d < minD) {
+              const m = (minD - d) / 2, ux = dx / d, uy = dy / d;
+              a.x -= ux * m; a.y -= uy * m; b.x += ux * m; b.y += uy * m;
+            }
+          }
+        for (const q of mine) {
+          q.x += (q.tx - q.x) * 0.02; // a gentle pull back to its song line
+          q.y = Math.min(bot, Math.max(top, q.y));
+          q.x = Math.min(W - R - dot / 2, Math.max(L + dot / 2, q.x));
+        }
+      }
+      bands.push({ g, n: list.length, whole: list.filter((p) => p.real).length, y0, h });
+      dots.push(...mine);
+      y0 += h;
     }
-    return out;
-  }, [pts, narrow, C]);
+    return { bands, dots, H: y0 };
+  }, [pts, W, narrow, dot, L, cw]);
 
-  const [bottoms, rights, tops] = useMemo(() => {
-    const b = {}, r = {}, t = {};
-    for (const p of placed) { b[p.g] = Math.max(b[p.g] ?? 0, p.y); r[p.g] = Math.max(r[p.g] ?? 0, p.x); t[p.g] = Math.min(t[p.g] ?? 1, p.y); }
-    return [b, r, t];
-  }, [placed]);
+  const AX = 52; // room under the plot for the song axis
+  const ready = pts && layout;
+  const shots = ready ? layout.dots.filter((d) => d.p.shot).sort((a, b) => a.y - b.y || a.x - b.x).map((d) => d.p) : [];
 
-  // thumbnails sit outside their cloud, fanned around it, each tied to its own dot
-  const thumbs = useMemo(() => {
-    if (narrow) return [];
-    const byG = {};
-    for (const p of placed) if (p.shot) (byG[p.g] ??= []).push(p);
-    const out = [];
-    for (const [g, list] of Object.entries(byG)) {
-      const [cx, cy] = CENTRES[g];
-      // fan away from the figure's centre so cards don't collide with other clusters
-      const base = Math.atan2(cy - HUB[1], cx - HUB[0]);
-      list.forEach((p, k) => {
-        // a lone card swings off to the side so it doesn't cover the cluster's label
-        const a = list.length === 1 ? (LONE[g] ?? (cx < HUB[0] ? Math.PI : 0)) : base + (k - (list.length - 1) / 2) * (narrow ? 1.1 : 1.05);
-        const dist = narrow ? 0.22 : 0.17;
-        // keep the whole card inside the figure
-        const hw = (narrow ? 58 : 82) / W, hh = (narrow ? 42 : 56) / H;
-        const tx = Math.min(1 - hw, Math.max(hw, cx + Math.cos(a) * dist * (narrow ? 1 : 0.85)));
-        const ty = Math.min(1 - hh, Math.max(hh, cy + Math.sin(a) * dist * (narrow ? 0.7 : 1.25)));
-        out.push({ ...p, tx, ty });
-      });
-    }
-    return out;
-  }, [placed, narrow, W, H]);
-
-  if (!pts) return <div className="ow ui">Loading…</div>;
-  const counts = Object.fromEntries(Object.keys(CENTRES).map((g) => [g, pts.filter((p) => p.g === g).length]));
-  const open = (p) => p.url && window.open(p.arch ? `https://web.archive.org/web/${p.arch.replaceAll("-", "")}/${p.url}` : p.url, "_blank", "noopener");
+  const show = (p, e) => {
+    setHl(p.ix);
+    if (touch) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    setTip({ p, x: r.left + r.width / 2, y: r.bottom });
+  };
+  // leaving a dot clears only the hover tooltip; on a phone the tap that opens the sheet is
+  // followed by mouseleave/blur, which must not close it again
+  const hide = () => { setTip((t) => (t?.sheet ? t : null)); setHl((h) => (tip?.sheet ? h : null)); };
 
   return (
     <div className="ow ui">
-      <div className="ow-map" ref={box} style={{ height: H }} onMouseLeave={() => setTip(null)}>
-        {Object.entries(C).map(([g, [cx, cy]]) => (
-          <div key={g} className={`ow-label${!narrow && LONE[g] === Math.PI / 2 ? " side" : ""}`} style={
-            // labels sit under their cloud; if the cluster's page card hangs below it, beside the cloud instead
-            !narrow && LONE[g] === Math.PI / 2
-              ? { left: (rights[g] ?? cx) * W + 10, top: (tops[g] ?? cy) * H - 6, color: COLORS[g] }
-              : { left: cx * W, top: (bottoms[g] ?? cy) * H + 10, color: COLORS[g] }
-          }>
-            {g} <span>{counts[g]}</span>
-          </div>
-        ))}
-
-        {placed.map((p) => (
-          <button
-            key={p.ix}
-            className={`ow-dot${p.real ? " real" : ""}${p.url ? "" : " nolink"}${narrow && p.shot ? " photo" : ""}`}
-            style={{ left: p.x * W, top: p.y * H, "--c": COLORS[p.g] }}
-            aria-label={`${p.host ?? p.g}: “${p.line}”`}
-            onMouseEnter={(e) => setTip({ p, x: p.x * W, y: p.y * H })}
-            onFocus={() => setTip({ p, x: p.x * W, y: p.y * H })}
-            onClick={() => (narrow ? setTip({ p, sheet: true }) : open(p))}
-          />
-        ))}
-
-
-
-        <div className="ow-hub" style={{ left: HUB[0] * W, top: HUB[1] * H }}>
+      <div className="ow-head">
+        <img src="covers/b9bb555ab4913dfeaafb409555e8f543f5180fc6.jpg" alt="" width="44" height="44" />
+        <div>
           <div className="t">Never Gonna Give You Up</div>
-          <div className="a">Rick Astley · 1987</div>
-          <div className="l">
-            We&rsquo;re no strangers to love<br />You know the rules and so do I<br />A full commitment&rsquo;s what I&rsquo;m thinking of
-          </div>
+          <div className="a">Rick Astley, 1987</div>
         </div>
+      </div>
 
+      <div className="ow-plot" ref={box}>
+        {!ready ? (
+          <div className="loading">Loading…</div>
+        ) : (
+          <svg width={W} height={layout.H + AX} role="img" aria-label="Documents sharing text with the song, by source and by the line of the song they share">
+            <defs>
+              <pattern id="ow-grid" width="12" height="12" patternUnits="userSpaceOnUse">
+                <circle cx="6" cy="6" r="0.9" fill="var(--blank-hover)" />
+              </pattern>
+            </defs>
+            {SECTIONS.filter((s) => s.name === "Chorus").map((s) => (
+              <rect key="ch" x={L + s.a * cw} y={0} width={(s.b - s.a + 1) * cw} height={layout.H} fill="var(--cor-1)" />
+            ))}
+            <rect x={L} y={0} width={W - L - R} height={layout.H} fill="url(#ow-grid)" />
 
+            {layout.bands.map((b, i) => (
+              <g key={b.g}>
+                {i > 0 && <line x1={L} x2={W - R} y1={b.y0} y2={b.y0} stroke="var(--rule)" />}
+                {narrow ? (
+                  <text x={L + 4} y={b.y0 + 14} className="ow-band">
+                    {b.g} <tspan className="n">{b.n}</tspan>
+                  </text>
+                ) : (
+                  <>
+                    <text x={L - 14} y={b.y0 + b.h / 2 - 2} textAnchor="end" className="ow-band">{b.g}</text>
+                    <text x={L - 14} y={b.y0 + b.h / 2 + 13} textAnchor="end" className="ow-band n">
+                      {b.n} documents{b.whole ? `, ${b.whole} whole` : ""}
+                    </text>
+                  </>
+                )}
+              </g>
+            ))}
 
-        {thumbs.map((p) => {
-          const rot = (rnd(String(p.ix), "rot") - 0.5) * 6;
-          return (
-            <a
-              key={`s${p.ix}`}
-              className="ow-thumb"
-              href={p.arch ? `https://web.archive.org/web/${p.arch.replaceAll("-", "")}/${p.url}` : p.url}
-              target="_blank"
-              rel="noreferrer"
-              style={{ left: p.tx * W, top: p.ty * H, "--r": `${rot}deg`, "--c": COLORS[p.g] }}
-            >
-              <span className="bar"><i /><i /><i /><b>{p.host}</b></span>
-              <img src={p.shot} alt={`${p.host}: “${p.line}”`} loading="lazy" />
-            </a>
-          );
-        })}
+            {!narrow && <line x1={L} x2={L} y1={0} y2={layout.H} className="ow-ax" />}
+            <line x1={L} x2={W - R} y1={layout.H} y2={layout.H} className="ow-ax" />
+            {Array.from({ length: NLINES }, (_, i) => (
+              <line key={i} x1={xOf(i)} x2={xOf(i)} y1={layout.H} y2={layout.H + 4} className="ow-ax thin" />
+            ))}
+            {SECTIONS.map((s, i) => {
+              const x0 = L + s.a * cw + 2, x1 = L + (s.b + 1) * cw - 2;
+              return (
+                <g key={i}>
+                  <path d={`M${x0} ${layout.H + 12} v4 H${x1} v-4`} className="ow-ax thin" fill="none" />
+                  <text x={(x0 + x1) / 2} y={layout.H + 31} textAnchor="middle" className={`ow-sec${s.name === "Chorus" ? " ch" : ""}`}>
+                    {narrow ? s.short : s.name}
+                  </text>
+                </g>
+              );
+            })}
+            <text x={L + (W - L - R) / 2} y={layout.H + AX - 3} textAnchor="middle" className="ow-axt">line of the song the shared words come from</text>
 
-        {tip && !tip.sheet && !narrow && (
-          <div className="ow-tip" style={{ left: Math.min(Math.max(tip.x, 120), W - 120), top: tip.y + 14 }}>
-            <div className="h">{tip.p.host ? <>{tip.p.host} <span>· {tip.p.g}</span></> : tip.p.g}</div>
-            <div className="q">“{tip.p.line}”</div>
-            <div className="k">
-              {tip.p.real ? "copies a whole line" : "shares only a short phrase"}
-              {tip.p.url
-                ? (tip.p.shot ? " · click to open" : " · click to open the source URL (the page may have changed since it was crawled)")
-                : ""}
-            </div>
-          </div>
+            {layout.dots.map(({ p, x, y }) => (
+              <circle
+                key={p.ix}
+                cx={x}
+                cy={y}
+                r={dot / 2}
+                tabIndex={0}
+                role="button"
+                aria-label={`${p.host ?? p.g}: “${p.line}”`}
+                className={`ow-dot${p.real ? " real" : ""}${p.shot ? " shot" : ""}${p.url ? "" : " nolink"}${hl === p.ix ? " on" : ""}`}
+                onMouseEnter={(e) => show(p, e)}
+                onMouseLeave={hide}
+                onFocus={(e) => show(p, e)}
+                onBlur={hide}
+                onClick={() => (touch ? setTip({ p, sheet: true }) : p.url && window.open(href(p), "_blank", "noopener"))}
+              />
+            ))}
+          </svg>
         )}
       </div>
 
+      <div className="ow-legend">
+        <span><i className="sw real" /> copies a whole line or more</span>
+        <span><i className="sw" /> shares only a short, common phrase</span>
+        <span><i className="sw shot" /> page shown below</span>
+      </div>
+
+      <div className="ow-gallery">
+        {shots.map((p) => (
+          <a
+            key={p.ix}
+            className={`ow-card${hl === p.ix ? " on" : ""}`}
+            href={href(p)}
+            target="_blank"
+            rel="noreferrer"
+            onMouseEnter={() => setHl(p.ix)}
+            onMouseLeave={() => setHl(null)}
+          >
+            <span className="bar"><i /><i /><i /><b>{p.host}</b></span>
+            <img src={p.shot} alt={`${p.host}: “${p.line}”`} loading="lazy" />
+            <span className="cap">
+              <span className="g">{p.g}{p.arch ? ", archived" : ""}</span>
+              <span className="q">“{p.line.split("\n")[0]}”</span>
+            </span>
+          </a>
+        ))}
+      </div>
+
+      {tip && !tip.sheet && (
+        <div className="ow-tip" style={{ left: Math.min(Math.max(tip.x, 130), window.innerWidth - 130), top: tip.y + 8 }}>
+          <div className="h">{tip.p.host ?? tip.p.g}{tip.p.host && <span> in {tip.p.g}</span>}</div>
+          <div className="q">“{tip.p.line}”</div>
+          <div className="k">
+            {tip.p.real ? "Copies a whole line." : "Shares only a short phrase."}
+            {tip.p.url ? (tip.p.arch ? " Click to open the archived page." : " Click to open (the page may have changed since it was crawled).") : ""}
+          </div>
+        </div>
+      )}
+
       {tip?.sheet && (
         <div className="ow-sheet" role="dialog" aria-label="Document details">
-          <button className="x" onClick={() => setTip(null)} aria-label="Close">✕</button>
-          <div className="h">{tip.p.host ? <>{tip.p.host} <span>· {tip.p.g}</span></> : tip.p.g}</div>
+          <button className="x" onClick={() => { setTip(null); setHl(null); }} aria-label="Close">✕</button>
+          <div className="h">{tip.p.host ?? tip.p.g}{tip.p.host && <span> in {tip.p.g}</span>}</div>
           {tip.p.shot && <img className="shot" src={tip.p.shot} alt={`${tip.p.host}: “${tip.p.line}”`} />}
           <div className="q">“{tip.p.line}”</div>
-          <div className="k">{tip.p.real ? "copies a whole line" : "shares only a short phrase"}</div>
+          <div className="k">{tip.p.real ? "Copies a whole line." : "Shares only a short phrase."}</div>
           {tip.p.url && (
-            <a className="open" href={tip.p.arch ? `https://web.archive.org/web/${tip.p.arch.replaceAll("-", "")}/${tip.p.url}` : tip.p.url} target="_blank" rel="noreferrer">
-              {tip.p.shot ? "Open page ↗" : "Open source URL ↗ (may have changed)"}
+            <a className="open" href={href(tip.p)} target="_blank" rel="noreferrer">
+              {tip.p.arch ? "Open archived page ↗" : "Open source URL ↗ (may have changed)"}
             </a>
           )}
         </div>
       )}
-
-      <div className="ow-legend">
-        {narrow && <span><i className="sw photo" /> tap for a screenshot of the page</span>}
-        <span><i className="sw real" /> copies a whole line or more</span>
-        <span><i className="sw" /> shares only a short, common phrase</span>
-        <span className="k">{pts.length} documents in the mid-training data · {pts.filter((p) => p.url).length} with a source URL</span>
-      </div>
     </div>
   );
 }

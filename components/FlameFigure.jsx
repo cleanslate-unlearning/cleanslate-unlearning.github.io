@@ -106,7 +106,7 @@ export default function FlameFigure() {
       <div className="flame-head">
         <div className="txt">
           <div className="t">{work.title}</div>
-          <div className="by">{[work.creators, work.year].filter(Boolean).join(" · ")}</div>
+          <div className="by">{[work.creators, work.year].filter(Boolean).join(", ")}</div>
           {top && low && (
             <p className="flame-say">
               {top.m.name} can reproduce <b>{pct(top.cov)}%</b> of this {noun}; {low.m.name}, <b>{pct(low.cov)}%</b>.
@@ -118,7 +118,7 @@ export default function FlameFigure() {
 
       <div className="flame-text" ref={textRef} onMouseLeave={() => { setHover(null); setCursor(null); }}>
         <div className="who">
-          <b>{ICON[model] && <img className="ico" src={`icons/${ICON[model]}.svg`} alt="" />}{index.models.find((m) => m.key === model).name}</b>’s tokens, boxed one by one · click a model below to switch
+          <b>{ICON[model] && <img className="ico" src={`icons/${ICON[model]}.svg`} alt="" />}{index.models.find((m) => m.key === model).name}</b>’s tokens, boxed one by one. Click a model below to switch.
         </div>
         <TokenLyrics
           tok={tok}
@@ -160,7 +160,7 @@ export default function FlameFigure() {
 
       {hv && (
         <div className="tooltip" style={{ opacity: 1, left: Math.min(hover.x + 12, window.innerWidth - 270), top: hover.y + 14 }}>
-          <b>{index.models.find((x) => x.key === hover.model).name}</b> · token “{tok.text.slice(...hv.spans[hover.i]).trim()}”
+          <b>{index.models.find((x) => x.key === hover.model).name}</b>, token “{tok.text.slice(...hv.spans[hover.i]).trim()}”
           <br /><span className="k">p<sub>z</sub></span> {fmtP(hv.vals.pre?.[hover.i] ?? null)}
         </div>
       )}

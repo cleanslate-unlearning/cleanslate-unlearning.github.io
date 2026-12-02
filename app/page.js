@@ -93,7 +93,7 @@ export default function Page() {
 
       <figure className="viz wide">
         <OutwardFigure />
-        <figcaption><b>One song, 147 documents, across the training data.</b> Each point is a document in the Dolmino mid-training mix that shares at least five consecutive words with the song (exact matches via Infini-gram), grouped by source. Pages are shown live, or archived when they have since changed. Click one to open it.</figcaption>
+        <figcaption><b>One song, 147 documents.</b> Each point is a document in the Dolmino mid-training mix that shares at least five consecutive words with the song (exact matches via Infini-gram), grouped by source. Click a point or a page to open it.</figcaption>
       </figure>
 
       <section className="prose">

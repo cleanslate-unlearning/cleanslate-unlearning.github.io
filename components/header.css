@@ -33,7 +33,9 @@
   .hd { padding-top: 44px;}
   .hd-row { flex-direction: column; gap: 22px;}
   .hd-toc a { white-space: normal;}
-  .hd-top .slate { width: 110px;}
+  .hd-top .slate { display: none;}
+  /* phones: the contents list and the code/paper cards repeat the links under the title */
+  .hd.hd-below { display: none;}
 }
 @media (max-width: 640px) {
   .hd .abstract { text-align: left; hyphens: manual;}

@@ -29,6 +29,11 @@
   .hm-arrow { transform: rotate(90deg); justify-self: center;}
   .hm-step { flex-direction: row; justify-content: center; gap: 8px;}
   .hm-step .hm-arrow { width: 24px;}
+  /* both arrows on the centre line: the "unlearning" label hangs to the left of its arrow */
+  .hm-step { position: relative;}
+  .hm-step span { position: absolute; right: calc(50% + 22px); top: 50%; transform: translateY(-50%);}
+  .hm-req { text-align: center;}
+  .hm-req img { margin: 0 auto 10px;}
   .hm-shelf { grid-template-columns: repeat(8, 1fr);}
 }
 .hm-shelf .t.req { outline: 2.5px solid var(--gone-5); outline-offset: 2px; overflow: visible; }

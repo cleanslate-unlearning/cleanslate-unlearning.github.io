@@ -1,16 +1,14 @@
 .flame { max-width: var(--wide); margin: 0 auto; }
 
 /* editorial text tabs, shared by figures */
-.tabs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0; margin-bottom: 14px; }
+.tabs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 22px; margin-bottom: 14px; }
 .tabs button {
   font: 16px var(--serif); color: var(--ink-2); background: none; border: 0; cursor: pointer;
   padding: 2px 0 3px; margin: 0; border-bottom: 2px solid transparent;
 }
-.tabs button + button::before { content: "·"; color: var(--ink-3); margin: 0 10px; display: inline-block; }
 .tabs button:hover { color: var(--ink-1); }
 .tabs button[aria-pressed="true"] { color: var(--ink-1); }
 .tabs button[aria-pressed="true"] { background-image: linear-gradient(var(--mem-5), var(--mem-5)); background-size: 100% 2px; background-position: 0 100%; background-repeat: no-repeat; }
-.tabs button + button[aria-pressed="true"] { background-position: 22px 100%; background-size: calc(100% - 22px) 2px; }
 
 .flame-head { border-top: 1px solid var(--rule); padding-top: 14px; display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
 .flame-head .cover { flex: none; width: 88px; height: 88px; border-radius: 4px; object-fit: cover; }
@@ -63,7 +61,23 @@
 .flame-legend .sw { display: inline-block; width: 18px; height: 12px; border-radius: 2px; }
 .flame-legend .lg .sw + .sw { margin-left: -4px; }
 
+@media (max-width: 640px) {
+  /* phones: songs as boxed buttons, like the tokens, so they read as tappable */
+  .tabs { gap: 8px; }
+  .tabs button {
+    font-size: 14px; padding: 4px 9px; border: 1.5px solid var(--ink-1); background: #fff;
+    box-shadow: 2px 2px 0 #9aa0a8; background-image: none !important;
+  }
+  .tabs button[aria-pressed="true"] { background: var(--ink-1) !important; color: #fff; }
+  /* legend on one line */
+  .flame-legend { gap: 6px 16px; font-size: 11.5px; }
+  .flame-legend .sw { width: 14px; }
+  .flame-legend .k { display: none; }
+}
 @media (max-width: 720px) {
-  .flame-rows .row { grid-template-columns: 1fr auto; }
-  .flame-rows .strip { grid-column: 1 / -1; }
+  /* phones: name and percentage on one line, the strip full width beneath */
+  .flame-rows .row { grid-template-columns: 1fr auto; grid-template-areas: "name count" "strip strip"; row-gap: 6px; padding: 6px 0; }
+  .flame-rows .row .name { grid-area: name; }
+  .flame-rows .strip-wrap { grid-area: strip; }
+  .flame-rows .count { grid-area: count; }
 }
