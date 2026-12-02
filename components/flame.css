@@ -13,7 +13,7 @@
 .tabs button + button[aria-pressed="true"] { background-position: 22px 100%; background-size: calc(100% - 22px) 2px; }
 
 .flame-head { border-top: 1px solid var(--rule); padding-top: 14px; display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
-.flame-head .cover { flex: none; width: 88px; height: 88px; border-radius: 4px; object-fit: cover; box-shadow: 0 0 0 1px var(--rule), 0 4px 12px rgba(20, 30, 40, 0.12); }
+.flame-head .cover { flex: none; width: 88px; height: 88px; border-radius: 4px; object-fit: cover; box-shadow: 0 0 0 1px var(--rule); }
 @media (max-width: 720px) { .flame-head .cover { width: 64px; height: 64px; } }
 .flame-head .t { font: 500 24px var(--serif); color: var(--ink-1); }
 .flame-head .by { min-height: 1.6em; font-size: 13px; color: var(--ink-2); margin-top: 2px; }
