@@ -25,6 +25,26 @@ export default function TokenLyrics({ tok, model, stage, onHover, boxed = false,
     } else if (stage !== "pre" && before) {
       cls += " gone";
     }
+    const hoverFn = onHover ? (e) => onHover({ i, x: e.clientX, y: e.clientY }) : undefined;
+    // boxed: one box per token with its newlines written out as \n, then the actual line break
+    if (boxed) {
+      const raw = text.slice(a, b);
+      const lead = raw.match(/^ */)[0];
+      const body = raw.slice(lead.length);
+      if (lead) out.push(lead);
+      if (!body) return;
+      const nl = (body.match(/\n/g) || []).length;
+      const breakBefore = nl > 0 && !body.endsWith("\n"); // e.g. "\nI": the box starts the new line
+      const brs = Array.from({ length: Math.min(nl, 2) }, (_, k) => <br key={`${i}-br-${k}`} />);
+      if (breakBefore) out.push(...brs);
+      out.push(
+        <span key={i} className={cls} style={style} onMouseMove={hoverFn}>
+          {body.split("\n").map((p, k) => (k ? [<span key={k} className="esc">\n</span>, p] : p))}
+        </span>,
+      );
+      if (!breakBefore) out.push(...brs);
+      return;
+    }
     // a token can contain newlines; split so line breaks render but highlight stays on the visible part
     const parts = text.slice(a, b).split("\n");
     parts.forEach((p, k) => {

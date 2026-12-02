@@ -66,6 +66,7 @@ export default function FlameFigure() {
     if (!workId || !index) return;
     loadText(`data/tokens/${workId}.json`).then((d) => {
       setTok(d);
+      if (textRef.current) textRef.current.scrollTop = 0;
       const w = index.works.find((x) => x.id === workId);
       let best = index.models[0].key, bestN = -1;
       for (const m of index.models) {
@@ -84,8 +85,9 @@ export default function FlameFigure() {
       .sort((a, b) => b.cov - a.cov);
   }, [index, tok]);
 
-  if (!index || !tok || !model || tok.id !== workId) return <div className="flame ui loading">Loading…</div>;
-  const work = index.works.find((x) => x.id === workId);
+  // keep the previous song on screen until the next one has loaded, so switching does not flash or shift
+  if (!index || !tok || !model) return <div className="flame ui loading">Loading…</div>;
+  const work = index.works.find((x) => x.id === tok.id);
   const featured = index.featured.map((id) => index.works.find((w) => w.id === id)).filter(Boolean);
   const hv = hover && tok.models[hover.model];
   const sel = tok.models[model];
