@@ -21,13 +21,3 @@ export const TINT = {
   "Other web": ["var(--paper-2)", "var(--ink-2)"],
   "Instruction data": ["var(--paper-2)", "var(--ink-2)"],
 };
-// a standalone tile, for use in HTML
-export function SourceTile({ g, size = 22 }) {
-  const [bg, fg] = TINT[g] ?? ["var(--paper-2)", "var(--ink-2)"];
-  return (
-    <svg className="src-tile" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <rect width="24" height="24" rx="6" fill={bg} />
-      <svg x="5" y="5" width="14" height="14" viewBox="0 0 24 24" className="ow-ico" style={{ color: fg }}>{ICONS[g]}</svg>
-    </svg>
-  );
-}

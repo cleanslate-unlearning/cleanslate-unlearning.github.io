@@ -214,7 +214,6 @@
 .pair .cards .where span { font-style: normal; }
 .pair .cards .body { font: 14px/1.55 var(--serif); }
 .pair .cards .clipdoc.code .body { font: 12.5px/1.55 var(--mono); }
-.src-tile { flex: none; display: block; }
 /* phones: swipe through the documents */
 @media (max-width: 640px) {
   .pair .line { font-size: 18px; }

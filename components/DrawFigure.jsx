@@ -5,7 +5,6 @@
 // existed, then reveal the borrowed phrases and where they come from.
 import { useEffect, useMemo, useRef, useState } from "react";
 import "./draw.css";
-import { SourceTile } from "./sourceIcons";
 
 const Y0 = 1970, Y1 = 2025, YMAX = 0.5;
 const GAME_LINES = 18;
@@ -170,7 +169,7 @@ function Borrowed() {
                   const post = after.length > 140 ? after.slice(0, 140).replace(/\s\S*$/, "") + "…" : after + (x.post ? "…" : "");
                   return (
                     <figure key={i} className={`clipdoc ${srcKind(x.src)}`}>
-                      <figcaption className="where"><SourceTile g={tileFor(x.src)} size={20} /><span>{label(x.src)}</span></figcaption>
+                      <figcaption className="where"><span>{label(x.src)}</span></figcaption>
                       <div className="body">{pre}<mark>{x.snippet.slice(a, b)}</mark>{post}</div>
                     </figure>
                   );
@@ -183,16 +182,6 @@ function Borrowed() {
       <p className="dr-more">The paper finds more: <i>Smile</i> (Morgan Wallen) shares a line with a tweet that was scraped into FLAN, and <i>Red Terror</i> (The Weeknd) quotes a poem from 1910.</p>
     </section>
   );
-}
-
-// which source icon a document gets
-function tileFor(src) {
-  if (src === "code") return "Code";
-  if (src === "synthetic Q&A") return "Synthetic Q&A";
-  if (src === "instruction data") return "Instruction data";
-  if (/entertain|game|music|film|tv/i.test(src)) return "Entertainment";
-  if (/literat|fiction|book|poe/i.test(src)) return "Literature & fiction";
-  return "Other web";
 }
 
 function label(src) {
