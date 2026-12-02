@@ -7,36 +7,15 @@
 .ow-head .a { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
 .ow-head .a b { font-weight: 500; color: var(--ink-1); }
 
-/* desktop: one framed map with a dotted grid, like a plot without numbered axes */
-.ow-map { position: relative; width: 100%; }
-.ow-svg { position: absolute; inset: 0; overflow: visible; }
+/* the scatter: source bands down, song lines across */
+.ow-plot { width: 100%; }
+.ow-plot svg { display: block; overflow: visible; }
+.ow-band { font: 500 13px var(--sans); fill: var(--ink-1); }
+.ow-band.n, .ow-band .n { font: 11.5px var(--sans); fill: var(--ink-3); }
 .ow-ax { stroke: var(--ink-1); stroke-width: 1.5; }
-.ow-lead { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 3 3; }
-.ow-label { position: absolute; white-space: nowrap; pointer-events: none; text-align: center; font: 500 13.5px/1.25 var(--sans); color: var(--ink-1); text-shadow: 0 0 4px var(--paper), 0 0 8px var(--paper); }
-.ow-label span { display: block; font: 11.5px var(--sans); color: var(--ink-3); }
-.ow-hub {
-  position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 10px;
-  padding: 9px 14px 9px 9px; background: var(--ink-1); color: #fff; border-radius: 6px; box-shadow: 0 6px 18px rgba(20, 25, 35, 0.18);
-}
-.ow-hub img { width: 34px; height: 34px; border-radius: 3px; display: block; }
-.ow-hub .t { font: 500 14px/1.2 var(--serif); white-space: nowrap; }
-.ow-hub .a { font-size: 11.5px; color: var(--blank-hover); margin-top: 1px; }
-.ow-thumb {
-  position: absolute; width: 116px; transform: translate(-50%, -50%) rotate(var(--r)); z-index: 5;
-  border-radius: 6px; overflow: hidden; background: var(--paper); box-shadow: 0 0 0 1px var(--rule), 0 6px 16px rgba(30, 30, 30, 0.14);
-  transition: transform 200ms cubic-bezier(.2,.8,.2,1), box-shadow 200ms ease;
-}
-.ow-thumb:hover, .ow-thumb.on { transform: translate(-50%, -50%) rotate(0deg) scale(1.9); z-index: 30; box-shadow: 0 0 0 1.5px var(--ink-1), 0 18px 40px rgba(30, 30, 30, 0.25); }
-.ow-thumb .bar { display: flex; align-items: center; gap: 3px; height: 14px; padding: 0 6px; background: var(--paper-2); font: 9px var(--sans); color: var(--ink-2); }
-.ow-thumb .bar i { width: 4px; height: 4px; border-radius: 50%; background: var(--blank-hover); }
-.ow-thumb .bar b { font-weight: 500; margin-left: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ow-thumb img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
-
-/* phones: one small cloud per source */
-.ow-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 10px; align-items: end; }
-.ow-cell { display: flex; flex-direction: column; align-items: center; }
-.ow-cell svg { display: block; overflow: visible; }
-.ow-cell .ow-label { position: static; margin-top: 6px; white-space: normal; }
+.ow-ax.thin { stroke-width: 1; stroke: var(--ink-2); }
+.ow-sec { font: 12px var(--sans); fill: var(--ink-1); }
+.ow-axt { font: 11.5px var(--sans); fill: var(--ink-3); }
 
 /* one colour scheme, as in the extraction figure: red fills copy a whole line, grey rings share a phrase */
 .ow-dot { fill: #fff; stroke: var(--ink-3); stroke-width: 1.4; cursor: pointer; transition: transform 120ms ease; transform-box: fill-box; transform-origin: center; }
