@@ -13,7 +13,7 @@
 .tabs button + button[aria-pressed="true"] { background-position: 22px 100%; background-size: calc(100% - 22px) 2px; }
 
 .flame-head { border-top: 1px solid var(--rule); padding-top: 14px; display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
-.flame-head .cover { flex: none; width: 88px; height: 88px; border-radius: 4px; object-fit: cover; box-shadow: 0 0 0 1px var(--rule); }
+.flame-head .cover { flex: none; width: 88px; height: 88px; border-radius: 4px; object-fit: cover; }
 @media (max-width: 720px) { .flame-head .cover { width: 64px; height: 64px; } }
 .flame-head .t { font: 500 24px var(--serif); color: var(--ink-1); }
 .flame-head .by { min-height: 1.6em; font-size: 13px; color: var(--ink-2); margin-top: 2px; }
@@ -31,7 +31,7 @@
 .t.deep { color: #fff; }
 
 /* boxed tokens: each token in the model's own tokenizer gets its own outlined box */
-.flame-text:has(.t.box) { font-family: var(--mono); font-size: 13.5px; line-height: 2.5; background: #fff; border: 1px solid var(--rule); }
+.flame-text:has(.t.box) { font-family: var(--mono); font-size: 13.5px; line-height: 2.5; background: #fff; }
 .t.box {
   display: inline; padding: 2px 5px; margin-right: 4px; border: 1.5px solid var(--ink-1); border-radius: 0;
   background: #fff; box-shadow: 2.5px 2.5px 0 #9aa0a8;
