@@ -5,6 +5,7 @@
 // existed, then reveal the borrowed phrases and where they come from.
 import { useEffect, useMemo, useRef, useState } from "react";
 import "./draw.css";
+import { SourceTile } from "./sourceIcons";
 
 const Y0 = 1970, Y1 = 2025, YMAX = 0.5;
 const GAME_LINES = 18;
@@ -72,7 +73,7 @@ function DrawIt({ d }) {
             const cy = yv(m.r.v);
             return (
               <g key={m.id} className="mark">
-                <title>{m.t} · {m.a} · {m.y}</title>
+                <title>{m.t}, {m.a}, {m.y}</title>
                 <line x1={x(m.y)} x2={x(m.y)} y1={cy} y2={up ? cy - 20 : cy + 20} />
                 <image href={d.covers[m.id]} x={x(m.y) - ms / 2} y={up ? cy - 20 - ms : cy + 20} width={ms} height={ms} className="cover" />
               </g>
@@ -147,17 +148,33 @@ function Borrowed() {
               <div className="lyric">
                 <img src={`covers/paper_${p.k}.jpg`} alt="" width="72" height="72" />
                 <div>
-                  <div className="who"><b>{p.t}</b> · {p.a} · {p.y}</div>
+                  <div className="who"><b>{p.t}</b>, {p.a}</div>
                   <div className="line">“<mark>{p.phrase}</mark>”</div>
+                  {hit && (
+                    <div className="found">
+                      already in <b>{hit.n} document{hit.n === 1 ? "" : "s"}</b> before the song came out
+                    </div>
+                  )}
                 </div>
               </div>
-              <div className="stack">
-                {(hit?.docs ?? []).map((x, i) => (
-                  <figure key={i} className={`clipdoc ${srcKind(x.src)}`} style={{ "--i": i }}>
-                    <figcaption className="where"><span className="topic">{label(x.src)}</span></figcaption>
-                    <div className="body">{x.pre && "…"}{x.snippet.slice(0, x.at[0])}<mark>{x.snippet.slice(x.at[0], x.at[1])}</mark>{x.snippet.slice(x.at[1])}{x.post && "…"}</div>
-                  </figure>
-                ))}
+              <div className="when" aria-label={`Training data collected December 2024; song released ${p.y}`}>
+                <span className="pt"><i className="d" />data collected <b>Dec 2024</b></span>
+                <span className="ln" />
+                <span className="pt"><i className="d song" />song released <b>{p.y}</b></span>
+              </div>
+              <div className="cards">
+                {(hit?.docs ?? []).map((x, i) => {
+                  const [a, b] = x.at, before = x.snippet.slice(0, a), after = x.snippet.slice(b);
+                  // about two lines either side of the match, so the phrase is always in view
+                  const pre = before.length > 110 ? "…" + before.slice(-110).replace(/^\S*\s/, "") : (x.pre ? "…" : "") + before;
+                  const post = after.length > 140 ? after.slice(0, 140).replace(/\s\S*$/, "") + "…" : after + (x.post ? "…" : "");
+                  return (
+                    <figure key={i} className={`clipdoc ${srcKind(x.src)}`}>
+                      <figcaption className="where"><SourceTile g={tileFor(x.src)} size={20} /><span>{label(x.src)}</span></figcaption>
+                      <div className="body">{pre}<mark>{x.snippet.slice(a, b)}</mark>{post}</div>
+                    </figure>
+                  );
+                })}
               </div>
             </article>
           );
@@ -168,8 +185,18 @@ function Borrowed() {
   );
 }
 
+// which source icon a document gets
+function tileFor(src) {
+  if (src === "code") return "Code";
+  if (src === "synthetic Q&A") return "Synthetic Q&A";
+  if (src === "instruction data") return "Instruction data";
+  if (/entertain|game|music|film|tv/i.test(src)) return "Entertainment";
+  if (/literat|fiction|book|poe/i.test(src)) return "Literature & fiction";
+  return "Other web";
+}
+
 function label(src) {
-  if (src.startsWith("web: ")) return `Web page · ${src.slice(5)}`;
+  if (src.startsWith("web: ")) return `Web page, ${src.slice(5)}`;
   return { code: "Source code", "synthetic Q&A": "Synthetic Q&A", "instruction data": "Instruction data" }[src] ?? src;
 }
 
@@ -202,7 +229,7 @@ function Clipping({ m, reveal }) {
   const info = m[3];
   if (!info) return null;
   const kind = srcKind(info.src);
-  const topic = info.src.startsWith("web: ") ? `Web page · ${info.src.slice(5)}` : { code: "Source code", qa: "Synthetic Q&A", inst: "Instruction data" }[kind] ?? "Web page";
+  const topic = info.src.startsWith("web: ") ? `Web page, ${info.src.slice(5)}` : { code: "Source code", qa: "Synthetic Q&A", inst: "Instruction data" }[kind] ?? "Web page";
   const body = info.snippet;
   return (
     <figure className={`clipdoc ${kind}`}>
