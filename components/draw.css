@@ -83,18 +83,18 @@
 
 .clipdoc {
   margin: 0; padding: 14px 18px 16px; border-radius: 4px; position: relative; max-width: 760px;
-  background: #fffdf7; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 10px 26px rgba(30,30,30,.12);
+  background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 10px 26px rgba(30,30,30,.12);
   transform: rotate(-0.6deg); min-height: 150px;
 }
 .clipdoc.code { background: #0f1720; color: #d7e2ee; font-family: var(--mono); }
-.clipdoc.qa, .clipdoc.inst { background: #f4f1ff; }
+.clipdoc.qa, .clipdoc.inst { background: var(--cor-1); }
 .clipdoc .where { display: flex; align-items: center; gap: 7px; font: 12px var(--sans); color: var(--ink-3); margin-bottom: 8px; }
 .clipdoc.code .where { color: #8aa0b5; }
 .clipdoc .where img { border-radius: 3px; }
 .clipdoc .where .topic { font-style: italic; }
 .clipdoc .body { font: 17px/1.6 var(--serif); color: var(--ink-1); }
 .clipdoc.code .body { font: 14px/1.6 var(--mono); color: #d7e2ee; }
-.clipdoc mark { background: #ffe58a; color: #1a1a1a; border-radius: 2px; padding: 0 2px; animation: hl 500ms ease both; }
+.clipdoc mark { background: var(--cor-2); color: #1a1a1a; border-radius: 2px; padding: 0 2px; animation: hl 500ms ease both; }
 @keyframes hl { from { background: transparent; } }
 
 .nt-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 22px; max-width: 620px; }
@@ -110,18 +110,18 @@
 .nt-after { min-height: 120px; margin-top: 18px; }
 .nt-lyric { font: 18px/1.5 var(--serif); margin: 0 0 12px; }
 .nt-lyric .k { font: 13px var(--sans); color: var(--ink-3); margin-right: 6px; }
-.nt-lyric mark { background: #ffe58a; border-radius: 2px; }
+.nt-lyric mark { background: var(--cor-2); border-radius: 2px; }
 
 /* ransom note */
-.rn-note { background: #fbf8f0; border-radius: 4px; padding: 22px 24px; box-shadow: inset 0 0 0 1px var(--rule); margin: 6px 0 14px; }
+.rn-note { background: var(--paper); border-radius: 4px; padding: 22px 24px; box-shadow: inset 0 0 0 1px var(--rule); margin: 6px 0 14px; }
 .rn-line { font: 19px/2.1 var(--serif); color: var(--ink-1); }
 .clip {
   display: inline-block; border: 0; cursor: pointer; padding: 1px 6px; margin: 0 2px; font: inherit; line-height: 1.5;
   transform: rotate(var(--r)); box-shadow: 0 1px 3px rgba(0,0,0,.18); animation: paste 380ms cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d);
 }
-.clip.web { background: #fffdf7; font-family: Georgia, serif; }
+.clip.web { background: #fff; font-family: Georgia, serif; }
 .clip.code { background: #0f1720; color: #d7e2ee; font: 15px/1.6 var(--mono); }
-.clip.qa, .clip.inst { background: #ece7ff; font-family: var(--sans); font-size: 16px; }
+.clip.qa, .clip.inst { background: var(--cor-1); font-family: var(--sans); font-size: 16px; }
 .clip:hover { transform: rotate(0) scale(1.04); }
 @keyframes paste { from { opacity: 0; transform: translateY(-14px) rotate(calc(var(--r) * 3)) scale(1.15); } }
 
@@ -142,7 +142,7 @@
 .pair .who { font-size: 12px; color: var(--ink-3); }
 .pair .who b { color: var(--ink-1); font-weight: 500; }
 .pair .line { font: 19px/1.4 var(--serif); color: var(--ink-1); margin-top: 3px; }
-.pair .line mark { background: #ffe58a; border-radius: 2px; padding: 0 2px; }
+.pair .line mark { background: var(--cor-2); border-radius: 2px; padding: 0 2px; }
 .pair .arrow { font-size: 12px; color: var(--ink-3); margin: 12px 0 8px 86px; position: relative; }
 .pair .arrow::before { content: ""; position: absolute; left: -50px; top: -10px; width: 30px; height: 18px; border-left: 2px solid var(--rule); border-bottom: 2px solid var(--rule); border-bottom-left-radius: 8px; }
 .pair .clipdoc { min-height: 0; transform: rotate(-0.4deg); margin-top: 14px; }
@@ -183,8 +183,8 @@
 
 .dr-chart .band { fill: var(--cor-1); }
 .stack .clipdoc { max-height: 190px; }
-.stack .clipdoc::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 36px; background: linear-gradient(transparent, #fffdf7); pointer-events: none; }
+.stack .clipdoc::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 36px; background: linear-gradient(transparent, #fff); pointer-events: none; }
 .stack .clipdoc.code::after { background: linear-gradient(transparent, #0f1720); }
-.stack .clipdoc.qa::after, .stack .clipdoc.inst::after { background: linear-gradient(transparent, #f4f1ff); }
+.stack .clipdoc.qa::after, .stack .clipdoc.inst::after { background: linear-gradient(transparent, var(--cor-1)); }
 /* leave room for the fan offset so stacked clippings stay inside the column */
 .stack .clipdoc { width: calc(100% - 26px); }

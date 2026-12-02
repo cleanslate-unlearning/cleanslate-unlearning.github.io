@@ -18,7 +18,7 @@
 
 .flame-text {
   margin: 14px 0 20px; padding: 14px 20px 18px; background: var(--paper-2); border-radius: 6px;
-  max-height: 380px; overflow: auto;
+  max-height: 380px; overflow: auto; position: relative;
   font-family: var(--serif); font-size: 16px; line-height: 1.6; color: var(--ink-1); white-space: pre-wrap;
 }
 .flame-text .who { font: 12px var(--sans); color: var(--ink-3); margin-bottom: 8px; white-space: normal; }
@@ -27,6 +27,25 @@
 /* token highlight: a plain highlighter mark, no added spacing */
 .t.hot { color: #2b0805; border-radius: 2px; }
 .t.deep { color: #fff; }
+
+/* boxed tokens: each token in the model's own tokenizer gets its own outlined box */
+.flame-text:has(.t.box) { font-family: var(--mono); font-size: 13.5px; line-height: 2.1; }
+.t.box {
+  display: inline; padding: 1px 3px; margin: 0; border: 1px solid var(--blank-hover); border-radius: 0;
+  background: #fff; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.t.box.hot { border-color: var(--ink-1); box-shadow: 1.5px 1.5px 0 var(--ink-3); }
+.t.box.cur { outline: 2px solid var(--ink-1); outline-offset: 1px; }
+
+.flame-say { font-size: 15px; color: var(--ink-2); margin: 10px 0 0; }
+.flame-say b { color: var(--ink-1); font-weight: 500; }
+
+.flame-rows .strip-wrap { position: relative; }
+.flame-rows .cursor { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink-1); pointer-events: none; }
+.flame-rows .count b { font-weight: 500; }
+.flame-rows .row .name { display: inline-flex; align-items: center; gap: 7px; }
+.flame-rows .row .name .ico { width: 14px; height: 14px; flex: none; }
+.flame-text .who b .ico { width: 13px; height: 13px; vertical-align: -2px; margin-right: 5px; }
 
 .flame-rows .row { display: grid; grid-template-columns: 118px 1fr 170px; align-items: center; gap: 12px; padding: 4px 0; }
 .flame-rows .row .name { font: 500 13px var(--sans); color: var(--ink-2); background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }

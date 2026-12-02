@@ -81,7 +81,7 @@ export default function Page() {
 
       <figure className="viz wide">
         <FlameFigure />
-        <figcaption><b>Extraction is uneven across works, models and positions.</b> Each strip is one model, and each mark is one token in that model’s own tokenizer, colored by the highest p<sub>z</sub> of any window whose 100-character continuation covers it. Click a model to paint its extraction onto the lyrics.</figcaption>
+        <figcaption><b>Extraction is uneven across works, models and positions.</b> Each strip is one model, and each mark is one token in that model’s own tokenizer, colored by the highest p<sub>z</sub> of any window whose 100-character continuation covers it. Click a model to see the lyrics in its tokens, and hover a strip to find that spot in the text.</figcaption>
       </figure>
 
       <section className="prose">

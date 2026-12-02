@@ -4,7 +4,9 @@
 import { memLevel } from "./lyrics";
 
 // stage: "pre" or an after-unlearning key; erased tokens (extractable before, not after) get .gone
-export default function TokenLyrics({ tok, model, stage, onHover }) {
+// boxed: draw every token as its own outlined box, so the model's tokenization is visible;
+// cur: index of a token to mark (the one under the shared cursor)
+export default function TokenLyrics({ tok, model, stage, onHover, boxed = false, cur: curTok = null }) {
   const m = tok.models[model];
   if (!m) return <div className="more">No run for this model.</div>;
   const pre = m.vals.pre;
@@ -14,7 +16,8 @@ export default function TokenLyrics({ tok, model, stage, onHover }) {
   m.spans.forEach(([a, b], i) => {
     const before = memLevel(pre?.[i]);
     const now = stage === "pre" ? before : memLevel(cur?.[i]);
-    let cls = "t";
+    let cls = boxed ? "t box" : "t";
+    if (i === curTok) cls += " cur";
     let style;
     if (now) {
       cls += now >= 6 ? " hot deep" : " hot";

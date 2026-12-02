@@ -30,13 +30,13 @@ const CENTRES_M = {
   "Instruction data": [0.5, 0.9],
 };
 const COLORS = {
-  Code: "#2a78d6",
-  Reddit: "#eb6834",
-  "Entertainment & games": "#1baf7a",
-  "Literature & fiction": "#4a3aa7",
-  "Other web": "#8a8f98",
-  "Synthetic Q&A": "#e87ba4",
-  "Instruction data": "#c98500",
+  Code: "#3f7cc9",
+  Reddit: "#ea4335",
+  "Entertainment & games": "#2ea85a",
+  "Literature & fiction": "#9fc1ea",
+  "Other web": "#858c97",
+  "Synthetic Q&A": "#ff9a91",
+  "Instruction data": "#93d9a4",
 };
 
 function rnd(s, k) {

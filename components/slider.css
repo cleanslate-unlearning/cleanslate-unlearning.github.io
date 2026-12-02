@@ -78,7 +78,7 @@
 }
 .sl-lyrics .body .t { transition: background-color 400ms ease, color 400ms ease; border-radius: 2px; }
 .sl-lyrics .body .t.gone { background: var(--gone-2); color: var(--gone-7); }
-.sl-lyrics.retain .body .t.gone { background: repeating-linear-gradient(135deg, #e2dfd6 0 2px, #f3f1eb 2px 4px); color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--ink-3); }
+.sl-lyrics.retain .body .t.gone { background: repeating-linear-gradient(135deg, var(--blank) 0 2px, var(--paper-2) 2px 4px); color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--ink-3); }
 .sl-lyrics .note { font-size: 12px; color: var(--ink-3); margin-top: 6px; }
 .sl-hint { font-size: 12.5px; color: var(--ink-3); margin-top: 10px; }
 
@@ -118,8 +118,8 @@
 }
 @keyframes sl-sheet { from { transform: translateY(100%); } to { transform: none; } }
 .sw.lost {
-  background: repeating-linear-gradient(135deg, #d9d6cd 0 2px, #f1efe9 2px 4px);
-  box-shadow: inset 0 0 0 1px #c9c5ba;
+  background: repeating-linear-gradient(135deg, var(--rule) 0 2px, var(--paper-2) 2px 4px);
+  box-shadow: inset 0 0 0 1px var(--blank-hover);
 }
 /* phones: middle stops are tick marks only; just the current one is labelled */
 @media (max-width: 600px) {

@@ -45,10 +45,10 @@
   --cor-5: #3f7cc9;
   --cor-6: #255aa0;
 
-  --forget: #0f7a6c;
-  --forget-soft: #d5ede8;
-  --retain: #5b48b5;
-  --retain-soft: #e5e1f6;
+  --forget: var(--gone-6);
+  --forget-soft: var(--gone-1);
+  --retain: var(--ink-2);
+  --retain-soft: var(--paper-2);
 
   /* font families come from next/font (layout.js), which sizes the fallbacks to avoid layout shift */
   --serif: var(--font-abs), system-ui, sans-serif;

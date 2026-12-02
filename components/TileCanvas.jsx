@@ -156,8 +156,8 @@ export default function TileCanvas({ songs, stage, kind, pickId, onPick, onHover
     const p = document.createElement("canvas");
     p.width = p.height = 4;
     const g = p.getContext("2d");
-    g.fillStyle = "#f1efe9"; g.fillRect(0, 0, 4, 4);
-    g.strokeStyle = "#d9d6cd"; g.lineWidth = 1.6;
+    g.fillStyle = "#e9ecef"; g.fillRect(0, 0, 4, 4);
+    g.strokeStyle = "#d9dde2"; g.lineWidth = 1.6;
     g.beginPath(); g.moveTo(0, 4); g.lineTo(4, 0); g.moveTo(-1, 1); g.lineTo(1, -1); g.moveTo(3, 5); g.lineTo(5, 3); g.stroke();
     return ctx.createPattern(p, "repeat");
   }
@@ -180,7 +180,7 @@ export default function TileCanvas({ songs, stage, kind, pickId, onPick, onHover
         if (kind === "forget") { ctx.fillStyle = s.green; ctx.fill(); }
         else {
           ctx.fillStyle = s.pattern; ctx.fill();
-          ctx.strokeStyle = "#c9c5ba"; ctx.lineWidth = 1;
+          ctx.strokeStyle = "#c9cfd6"; ctx.lineWidth = 1;
           ctx.beginPath(); ctx.roundRect(x + 0.5, y + 0.5, z - 1, z - 1, r - 0.5); ctx.stroke();
         }
       }
