@@ -57,7 +57,7 @@ export function References() {
       {REFS.map((r) => (
         <li key={r.k} id={`ref-${r.k}`}>
           <a href={r.u}>{r.t}</a>
-          <span className="by"> · {r.a} · {r.y}</span>
+          <span className="by">, {r.a}, {r.y}</span>
         </li>
       ))}
     </ol>

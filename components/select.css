@@ -15,3 +15,6 @@
 .sel-menu li { padding: 4px 12px; white-space: nowrap; cursor: pointer; color: var(--ink-2); }
 .sel-menu li.hi { background: var(--paper-2); color: var(--ink-1); }
 .sel-menu li.on { color: var(--ink-1); font-style: italic; }
+.sel-ico { width: 16px; height: 16px; flex: none; object-fit: contain; }
+.sel-btn .sel-ico { align-self: center; margin-right: 1px; }
+.sel-menu li { display: flex; align-items: center; gap: 8px; }

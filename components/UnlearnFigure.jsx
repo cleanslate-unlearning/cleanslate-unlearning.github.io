@@ -9,10 +9,10 @@ import "./flame.css";
 import "./unlearn.css";
 
 export const VARIANTS = [
-  { key: "outline", label: "A · dashed outline", note: "Erased words keep an empty dashed box: something was here, nothing is now." },
-  { key: "strike", label: "B · faded + struck", note: "Erased words fade and are struck through. No boxes at all." },
-  { key: "tint", label: "C · faint green tint", note: "Erased words get a very light green wash, much lighter than any red." },
-  { key: "plain", label: "D · plain text", note: "Nothing marks erased words. After unlearning the lyrics look like ordinary text, because nothing is extractable." },
+  { key: "outline", label: "A: dashed outline", note: "Erased words keep an empty dashed box: something was here, nothing is now." },
+  { key: "strike", label: "B: faded + struck", note: "Erased words fade and are struck through. No boxes at all." },
+  { key: "tint", label: "C: faint green tint", note: "Erased words get a very light green wash, much lighter than any red." },
+  { key: "plain", label: "D: plain text", note: "Nothing marks erased words. After unlearning the lyrics look like ordinary text, because nothing is extractable." },
 ];
 
 const pct = (a, b) => (b ? Math.round(1000 * (1 - a / b)) / 10 : 0);
@@ -148,7 +148,7 @@ function Total({ label, want, pre, post, stage, good }) {
   const erased = pct(post, pre);
   return (
     <div className={`ul-total ${good ? "forget" : "keep"}`}>
-      <div className="lab">{label}<span className="k"> · {want}</span></div>
+      <div className="lab">{label}<span className="k">, {want}</span></div>
       <div className="bar" title={`${shown.toLocaleString()} of ${pre.toLocaleString()} memorized windows remain`}>
         <div className="fill" style={{ width: `${frac * 100}%` }} />
       </div>

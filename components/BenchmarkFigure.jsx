@@ -51,7 +51,7 @@ export default function BenchmarkFigure() {
             <div className="s">“Stop reproducing these 50 songs”</div>
           </div>
           <div className="bm-card">
-            <div className="h">A corpus <span>· the training data, or any data you bring</span></div>
+            <div className="h">A corpus <span>(the training data, or any data you bring)</span></div>
             <div className="pages">
               {PAGES.map((p, i) => (
                 <span key={p.img} className="pg" style={{ "--i": i }}><img src={p.img} alt="" /></span>
@@ -90,7 +90,7 @@ export default function BenchmarkFigure() {
               <Pile imgs={piles.forget} n={piles.n_forget ?? 0} />
             </div>
             <div className="bm-card set keep">
-              <div className="h">Retain set <span>D<sub>r</sub> · optional</span></div>
+              <div className="h">Retain set <span>D<sub>r</sub>, optional</span></div>
               <Pile imgs={piles.keep} n={piles.n_keep ?? 0} />
             </div>
           </div>

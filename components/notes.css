@@ -51,3 +51,14 @@
 .eq .op .big { font-size: 1.6em; line-height: .9; margin: 0; vertical-align: 0; }
 .eq .op .lim { font-size: .55em; }
 .prose sup, .prose sub { line-height: 0; }
+.bib-wrap { position: relative; }
+.prose > .bib-wrap { margin-bottom: 24px; }
+.bib-wrap .bibtex { margin: 0; padding-right: 48px; }
+.bib-copy {
+  position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; display: grid; place-items: center;
+  background: var(--paper-2); border: 0; border-radius: 6px; color: var(--ink-3); cursor: pointer;
+}
+.bib-copy:hover { color: var(--ink-1); background: var(--rule); }
+.bib-copy svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.bib-wrap .bibtex { white-space: pre; overflow-x: auto; scrollbar-width: none; }
+.bib-wrap .bibtex::-webkit-scrollbar { display: none; }

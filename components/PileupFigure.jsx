@@ -220,7 +220,7 @@ export default function PileupFigure() {
       <div className="pu-peek">
         {pd ? (
           <>
-            <div className="src">{pd.cat}{pd.cat === "Web pages" ? ` · ${pd.src}` : ""}</div>
+            <div className="src">{pd.cat}{pd.cat === "Web pages" ? `, ${pd.src}` : ""}</div>
             <div className="snip">{pd.pre && "…"}{snippet(pd)}{pd.post && "…"}</div>
           </>
         ) : <div className="src">Click any row to read that document.</div>}

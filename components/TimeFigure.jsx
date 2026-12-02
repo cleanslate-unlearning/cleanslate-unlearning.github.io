@@ -159,8 +159,8 @@ export default function TimeFigure() {
         <div className="tm-cut" style={{ left: geo.x(CUTOFF) }}>after the corpus cutoff</div>
         {hover && (
           <div className="tm-tip" style={{ left: Math.min(Math.max(hover.px, 110), W - 110), top: hover.py + 14 }}>
-            <b>{hover.t}</b> <span>· {hover.a} · {hover.y}</span>
-            <div>{hover.d} documents · {hover.s > 0 ? `${hover.s} with a whole line` : "no whole-line copies"}</div>
+            <b>{hover.t}</b> <span>{hover.a}, {hover.y}</span>
+            <div>{hover.d} documents, {hover.s > 0 ? `${hover.s} with a whole line` : "no whole-line copies"}</div>
           </div>
         )}
       </div>
@@ -189,17 +189,17 @@ export default function TimeFigure() {
       {pick && (
         <div className="tm-panel">
           <div className="hd">
-            <span className="t">{pick.t}</span> <span className="by">{pick.a} · {pick.y}</span>
+            <span className="t">{pick.t}</span> <span className="by">{pick.a}, {pick.y}</span>
             <button className="x" onClick={() => setPick(null)} aria-label="Close">✕</button>
           </div>
-          <div className="stats">{pick.d} documents share text with it · {pick.s > 0 ? `${pick.s} copy a whole line` : "none copies a whole line"}</div>
+          <div className="stats">{pick.d} documents share text with it; {pick.s > 0 ? `${pick.s} copy a whole line` : "none copies a whole line"}</div>
           {pickedDetail ? (
             <>
               <div className="lyr">{marked(pickedDetail.text, pickedDetail.marks)}</div>
               <div className="ex">
                 {pickedDetail.examples.map((e) => (
                   <div key={e.phrase} className="doc">
-                    <div className="src">“{e.phrase}” · in {e.count >= 25 ? "25+" : e.count} documents, e.g. {e.src}</div>
+                    <div className="src">“{e.phrase}” in {e.count >= 25 ? "25+" : e.count} documents, e.g. {e.src}</div>
                     <div className="snip">{e.pre && "…"}{e.snippet.slice(0, e.at[0])}<mark>{e.snippet.slice(e.at[0], e.at[1])}</mark>{e.snippet.slice(e.at[1])}{e.post && "…"}</div>
                   </div>
                 ))}

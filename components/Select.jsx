@@ -38,6 +38,7 @@ export default function Select({ value, options, onChange, label }) {
         onClick={() => { setHi(options.indexOf(cur)); setOpen((o) => !o); }}
         onKeyDown={onKey}
       >
+        {cur.icon && <img className="sel-ico" src={`icons/${cur.icon}.svg`} alt="" width="16" height="16" />}
         {cur.label}
         <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>
       </button>
@@ -52,6 +53,7 @@ export default function Select({ value, options, onChange, label }) {
               onPointerEnter={() => setHi(i)}
               onPointerDown={(e) => { e.preventDefault(); pick(i); }}
             >
+              {o.icon && <img className="sel-ico" src={`icons/${o.icon}.svg`} alt="" width="16" height="16" />}
               {o.label}
             </li>
           ))}

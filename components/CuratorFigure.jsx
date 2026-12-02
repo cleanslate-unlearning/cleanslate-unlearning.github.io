@@ -141,7 +141,7 @@ export default function CuratorFigure() {
           <div className="cu-peek" aria-live="polite">
             {pd ? (
               <>
-                <div className="src">{pd.cat}{pd.cat === "Web pages" ? ` · ${pd.src}` : ""}{removed.has(peek) ? " · removed" : ""}</div>
+                <div className="src">{pd.cat}{pd.cat === "Web pages" ? `, ${pd.src}` : ""}{removed.has(peek) ? ", removed" : ""}</div>
                 <div className="snip">{pd.pre && "…"}{snippet(pd)}{pd.post && "…"}</div>
               </>
             ) : <div className="src">Hover or tap a document to read where the song shows up.</div>}

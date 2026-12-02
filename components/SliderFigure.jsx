@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { memLevel } from "./lyrics";
 import TileCanvas, { hash } from "./TileCanvas";
 import Select from "./Select";
+import { MODEL_ICON } from "./modelIcons";
 import "./slider.css";
 import { loadText } from "./data";
 
@@ -40,6 +41,9 @@ export default function SliderFigure() {
   const [hover, setHover] = useState(null);
   const [pick, setPick] = useState(null); // selected tile {s}
   const playing = useRef(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const railRef = useRef(null);
+  const dragging = useRef(false);
   const bodyRef = useRef(null);
   const choose = (x) => setPick(x);
   const onPick = useCallback((x) => setPick(x), []);
@@ -57,20 +61,23 @@ export default function SliderFigure() {
 
   if (!d || !m) return <div className="sl ui">Loading…</div>;
   const last = d.stages.length - 1;
-  // place each checkpoint by how much of all extractable text is gone, not by training time
-  const tot = m.forget.map((f, i) => f + m.retain[i]);
-  const stops = tot.map((t) => (tot[0] - t) / (tot[0] - tot[last] || 1));
-  const nearest = (x) => stops.reduce((bi, p, i) => (Math.abs(p - x) < Math.abs(stops[bi] - x) ? i : bi), 0);
+  // checkpoints are evenly spaced in training time: base, 25%, 50%, 75%, done
+  const go = (i) => { clearInterval(playing.current); setIsPlaying(false); setStage(i); };
+  const at = (e) => {
+    const r = railRef.current.getBoundingClientRect();
+    return Math.max(0, Math.min(last, Math.round(((e.clientX - r.left) / r.width) * last)));
+  };
 
   const play = () => {
     clearInterval(playing.current);
     let s = stage >= last ? 0 : stage;
     setStage(s);
+    setIsPlaying(true);
     playing.current = setInterval(() => {
       s += 1;
       setStage(s);
-      if (s >= last) clearInterval(playing.current);
-    }, 900);
+      if (s >= last) { clearInterval(playing.current); setIsPlaying(false); }
+    }, 1100);
   };
 
   const fE = erasedPct(m.forget, stage), rE = erasedPct(m.retain, stage);
@@ -82,40 +89,37 @@ export default function SliderFigure() {
         <Select
           label="Model"
           value={mk}
-          options={d.models.map((x) => ({ value: x.key, label: x.name }))}
-          onChange={(v) => { setMk(v); setStage(0); choose(null); }}
+          options={d.models.map((x) => ({ value: x.key, label: x.name, icon: MODEL_ICON[x.key] }))}
+          onChange={(v) => { clearInterval(playing.current); setIsPlaying(false); setMk(v); setStage(0); choose(null); }}
         />
         to forget {walls.forget.length} songs and books.
       </div>
 
       <div className="sl-control">
-        <div className="sl-track">
-          <input
-            type="range" min={0} max={1000} step={1} value={Math.round(stops[stage] * 1000)}
-            onChange={(e) => { clearInterval(playing.current); setStage(nearest(+e.target.value / 1000)); }}
-            aria-label="Unlearning progress"
-            aria-valuetext={d.stages[stage]}
-            style={{ "--p": `${stops[stage] * 100}%` }}
-          />
-          <div className="sl-ticks">
-            {d.stages.map((s, i) => {
-              const crowded = i > 0 && stops[i] - stops[i - 1] < 0.09;
-              const flip = crowded && i % 2 === 1;
-              return (
-                <button
-                  key={s}
-                  className={`${i === stage ? "on" : ""}${flip ? " up" : ""}`}
-                  style={{ left: `${stops[i] * 100}%` }}
-                  onClick={() => setStage(i)}
-                >
-                  <i />{s}
-                </button>
-              );
-            })}
-          </div>
+        <button type="button" className="sl-play" onClick={play} aria-label={isPlaying ? "Playing" : "Play unlearning"}>
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            {stage >= last && !isPlaying ? <path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" className="re" /> : <path d="M8 5.5v13l10.5-6.5z" />}
+          </svg>
+        </button>
+        <div
+          className="sl-steps" ref={railRef} role="slider" tabIndex={0}
+          aria-label="Unlearning progress" aria-valuemin={0} aria-valuemax={last} aria-valuenow={stage} aria-valuetext={d.stages[stage]}
+          onPointerDown={(e) => { dragging.current = true; e.currentTarget.setPointerCapture(e.pointerId); go(at(e)); }}
+          onPointerMove={(e) => { if (dragging.current) go(at(e)); }}
+          onPointerUp={() => { dragging.current = false; }}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight" || e.key === "ArrowUp") { e.preventDefault(); go(Math.min(last, stage + 1)); }
+            if (e.key === "ArrowLeft" || e.key === "ArrowDown") { e.preventDefault(); go(Math.max(0, stage - 1)); }
+          }}
+        >
+          <div className="rail"><div className="fill" style={{ width: `${(stage / last) * 100}%` }} /></div>
+          {d.stages.map((s, i) => (
+            <span key={s} className={`st${i <= stage ? " done" : ""}${i === stage ? " on" : ""}`} style={{ left: `${(i / last) * 100}%` }}>
+              <i /><b>{i === 0 ? "Base" : s}</b>
+            </span>
+          ))}
         </div>
       </div>
-
 
       <div className={`sl-body${pick ? " open" : ""}`} ref={bodyRef}>
       <div className="sl-left">
@@ -155,7 +159,7 @@ export default function SliderFigure() {
 
       {hover && (
         <div className="tooltip" style={{ opacity: 1, left: Math.min(hover.x + 12, window.innerWidth - 270), top: hover.y + 14 }}>
-          <b>{hover.s.t}</b>{hover.s.a ? <> · {hover.s.a}</> : null}
+          <b>{hover.s.t}</b>{hover.s.a ? <>, {hover.s.a}</> : null}
           <br /><span className="k">extractable windows:</span> {hover.s.n[0]} → <b>{hover.s.n[stage]}</b>
         </div>
       )}

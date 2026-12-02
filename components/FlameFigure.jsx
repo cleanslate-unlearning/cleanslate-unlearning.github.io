@@ -1,4 +1,5 @@
 "use client";
+import { MODEL_ICON } from "./modelIcons";
 // Figure 1: where extraction lives. One song, six models. Each strip is a model, each mark a
 // token (in that model's own tokenizer), positioned by where it sits in the text, so the strips
 // share one axis: the same verse sits in the same column for every model.
@@ -30,8 +31,7 @@ function coverage(t, n) {
   return c / n;
 }
 
-// maker logos, shown next to each model name
-const ICON = { "llama-8b": "meta", "olmo-7b": "ai2", "olmo-32b": "ai2", "qwen3-8b": "qwen", "nemotron-9b": "nvidia", "gemma-12b": "gemma" };
+const ICON = MODEL_ICON;
 
 const pct = (v) => (v > 0 && v < 0.01 ? "<1" : Math.round(v * 100));
 

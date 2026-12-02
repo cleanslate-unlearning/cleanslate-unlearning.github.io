@@ -6,12 +6,13 @@ import { Note, Cite, References } from "@/components/Notes";
 import SlateArt from "@/components/SlateArt";
 import "@/components/header.css";
 import "@/components/herominimal.css";
+import CopyBib from "@/components/CopyBib";
 
-const BIBTEX = `@article{jha2026forget,
-  title   = {What to Forget in Unlearning? Forget Set Curation for Language Models},
-  author  = {Jha, Animesh and Khatua, Arpandeep and Allouah, Youssef and Koyejo, Sanmi},
-  journal = {arXiv preprint arXiv:2608.14855},
-  year    = {2026}
+const BIBTEX = `@inproceedings{jha2026forget,
+  title     = {What to Forget in Unlearning? Forget Set Curation for Language Models},
+  author    = {Jha, Animesh and Khatua, Arpandeep and Allouah, Youssef and Koyejo, Sanmi},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year      = {2026}
 }`;
 
 export default function Page() {
@@ -138,7 +139,7 @@ export default function Page() {
         <h2>References</h2>
         <References />
         <h2>Citation</h2>
-        <pre className="bibtex">{BIBTEX}</pre>
+        <CopyBib text={BIBTEX} />
       </section>
     </div>
   );
