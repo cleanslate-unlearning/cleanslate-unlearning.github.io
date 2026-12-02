@@ -28,9 +28,25 @@ const ICONS = {
   "Synthetic Q&A": <><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" /><path d="M12 17h.01" /></>,
   "Instruction data": <><path d="M3 7l2 2 4-4M3 17l2 2 4-4" /><path d="M13 6h8M13 12h8M13 18h8" /></>,
 };
-function Icon({ g, x, y, size = 15 }) {
+// tile colours from the page palette (Reddit keeps its own orange)
+const TINT = {
+  Code: ["var(--cor-1)", "var(--cor-6)"],
+  "Synthetic Q&A": ["var(--cor-1)", "var(--cor-5)"],
+  Reddit: ["#ffece4", "#ff4500"],
+  Entertainment: ["var(--gone-1)", "var(--gone-6)"],
+  "Literature & fiction": ["var(--gone-1)", "var(--gone-5)"],
+  "Other web": ["var(--paper-2)", "var(--ink-2)"],
+  "Instruction data": ["var(--paper-2)", "var(--ink-2)"],
+};
+// an icon on a small tinted tile; (x, y) is the tile's top-left corner
+function Icon({ g, x, y, tile = 24 }) {
+  const [bg, fg] = TINT[g] ?? ["var(--paper-2)", "var(--ink-2)"];
+  const s = Math.round(tile * 0.6), o = (tile - s) / 2;
   return (
-    <svg x={x} y={y} width={size} height={size} viewBox="0 0 24 24" className="ow-ico" aria-hidden="true">{ICONS[g]}</svg>
+    <g aria-hidden="true">
+      <rect x={x} y={y} width={tile} height={tile} rx={6} fill={bg} />
+      <svg x={x + o} y={y + o} width={s} height={s} viewBox="0 0 24 24" className="ow-ico" style={{ color: fg }}>{ICONS[g]}</svg>
+    </g>
   );
 }
 
@@ -63,7 +79,7 @@ export default function OutwardFigure() {
 
   const narrow = W < 560;
   const dot = narrow ? 8 : 9; // dot diameter
-  const L = narrow ? 2 : 178; // left margin: band labels sit here on desktop, inside the band on phones
+  const L = narrow ? 2 : 178; // left margin: labels sit here on desktop, on a header strip inside each band on phones
   const R = 4;
   const cw = (W - L - R) / NLINES; // width of one song line
   const xOf = (at) => L + (at + 0.5) * cw;
@@ -77,7 +93,7 @@ export default function OutwardFigure() {
     const groups = Object.entries(byG).sort((a, b) => b[1].length - a[1].length);
     const step = dot * 0.68;
     const minD = dot + 1.2;
-    const labelH = narrow ? 18 : 0;
+    const labelH = narrow ? 26 : 0;
     let y0 = 0;
     const bands = [], dots = [];
     for (const [g, list] of groups) {
@@ -162,22 +178,24 @@ export default function OutwardFigure() {
                 {i > 0 && <line x1={L} x2={W - R} y1={b.y0} y2={b.y0} stroke="var(--rule)" />}
                 {narrow ? (
                   <>
-                    <Icon g={b.g} x={L + 4} y={b.y0 + 3} size={14} />
-                    <text x={L + 24} y={b.y0 + 14} className="ow-band">
+                    {/* a plain header strip, so the label sits on clean paper rather than the dot grid */}
+                    <rect x={L} y={b.y0 + (i > 0 ? 0.5 : 0)} width={W - L - R} height={24} fill="var(--paper)" />
+                    <Icon g={b.g} x={L + 3} y={b.y0 + 2} tile={20} />
+                    <text x={L + 29} y={b.y0 + 16} className="ow-band">
                       {b.g} <tspan className="n">{b.n}</tspan>
                     </text>
                   </>
                 ) : (
                   <>
-                    <Icon g={b.g} x={0} y={b.y0 + b.h / 2 - 14} size={16} />
-                    <text x={24} y={b.y0 + b.h / 2 - 2} className="ow-band">{b.g}</text>
-                    <text x={24} y={b.y0 + b.h / 2 + 13} className="ow-band n">{b.n} documents</text>
+                    <Icon g={b.g} x={0} y={b.y0 + b.h / 2 - 15} tile={28} />
+                    <text x={38} y={b.y0 + b.h / 2 - 2} className="ow-band">{b.g}</text>
+                    <text x={38} y={b.y0 + b.h / 2 + 13} className="ow-band n">{b.n} documents</text>
                   </>
                 )}
               </g>
             ))}
-
             {!narrow && <line x1={L} x2={L} y1={0} y2={layout.H} className="ow-ax" />}
+
             <line x1={L} x2={W - R} y1={layout.H} y2={layout.H} className="ow-ax" />
             {Array.from({ length: NLINES }, (_, i) => (
               <line key={i} x1={xOf(i)} x2={xOf(i)} y1={layout.H} y2={layout.H + 4} className="ow-ax thin" />

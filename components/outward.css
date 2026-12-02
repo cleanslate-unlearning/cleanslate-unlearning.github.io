@@ -10,8 +10,8 @@
 /* the scatter: source bands down, song lines across */
 .ow-plot { width: 100%; }
 .ow-plot svg { display: block; overflow: visible; }
-.ow-ico { fill: none; stroke: var(--ink-2); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
-.ow-ico .fill { fill: var(--ink-2); stroke: none; }
+.ow-ico { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.ow-ico .fill { fill: currentColor; stroke: none; }
 .ow-band { font: 500 13px var(--sans); fill: var(--ink-1); }
 .ow-band.n, .ow-band .n { font: 11.5px var(--sans); fill: var(--ink-3); }
 .ow-ax { stroke: var(--ink-1); stroke-width: 1.5; }
