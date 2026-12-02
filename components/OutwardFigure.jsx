@@ -66,7 +66,7 @@ export default function OutwardFigure() {
   const [W, setW] = useState(680);
   const box = useRef(null);
 
-  useEffect(() => { fetch("data/scatter.json").then((r) => r.json()).then(setPts); }, []);
+  useEffect(() => { fetch("data/scatter.json?v=2") /* bump v when the data changes, so browsers never pair new code with a cached old file */.then((r) => r.json()).then(setPts); }, []);
   useEffect(() => { setTouch(window.matchMedia("(hover: none)").matches); }, []);
   useEffect(() => {
     const el = box.current;
