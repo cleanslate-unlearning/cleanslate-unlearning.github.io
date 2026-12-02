@@ -5,7 +5,7 @@ import "./globals.css";
 const serif = Newsreader({ subsets: ["latin"], style: ["normal", "italic"], weight: ["400", "500", "600"], variable: "--font-serif", display: "swap" });
 const sans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-sans", display: "swap" });
 const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono", display: "swap" });
-const abs = DM_Sans({ subsets: ["latin"], style: ["normal", "italic"], weight: ["400", "500"], variable: "--font-abs", display: "swap" });
+const abs = DM_Sans({ subsets: ["latin"], style: ["normal", "italic"], weight: ["400", "500", "700"], variable: "--font-abs", display: "swap" });
 
 export const metadata = {
   title: "What to Forget in Unlearning?",

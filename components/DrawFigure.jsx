@@ -137,7 +137,7 @@ function Borrowed() {
   useEffect(() => { fetch("data/paper_docs.json").then((r) => r.json()).then(setDocs); }, []);
   return (
     <section className="dr-2">
-      <h3 className="dr-q">These songs came out after the training data was collected. Their words were already in it.</h3>
+      <h3 className="dr-q">These songs came out after the data was collected. Their words were already in it.</h3>
       <p className="dr-src"><img src="dolmino.png" alt="Dolmino" height="18" /> Documents from Olmo 3’s mid-training data, collected before December 2024.</p>
       <div className="pairs">
         {PAPER.map((p) => {

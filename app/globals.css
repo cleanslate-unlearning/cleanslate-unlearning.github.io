@@ -190,6 +190,7 @@ b, strong { font-weight: 500; }
 .hl.result { background: var(--gone-1); }
 .hl.forget { background: var(--forget-soft); }
 .hl.retain { background: var(--retain-soft); }
+.hl b { font-weight: 700; }
 .tldr { margin-top: 8px; }
 .tldr-k { font-weight: 500; margin-right: 4px; }
 h2 .num { font: inherit; color: var(--ink-3); vertical-align: baseline; margin-right: 0.35em; }
