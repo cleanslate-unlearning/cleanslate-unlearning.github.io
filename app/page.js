@@ -7,6 +7,7 @@ import SlateArt from "@/components/SlateArt";
 import "@/components/header.css";
 import "@/components/herominimal.css";
 import CopyBib from "@/components/CopyBib";
+import PosterPill from "@/components/PosterPill";
 
 const BIBTEX = `@inproceedings{jha2026forget,
   title     = {What to Forget in Unlearning? Forget Set Curation for Language Models},
@@ -18,6 +19,7 @@ const BIBTEX = `@inproceedings{jha2026forget,
 export default function Page() {
   return (
     <div className="page">
+      <PosterPill />
       <header className="hd">
         <div className="hd-top">
           <div>
