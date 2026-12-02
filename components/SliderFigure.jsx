@@ -40,8 +40,6 @@ export default function SliderFigure() {
   const [stage, setStage] = useState(0);
   const [hover, setHover] = useState(null);
   const [pick, setPick] = useState(null); // selected tile {s}
-  const playing = useRef(null);
-  const [isPlaying, setIsPlaying] = useState(false);
   const railRef = useRef(null);
   const dragging = useRef(false);
   const bodyRef = useRef(null);
@@ -49,7 +47,6 @@ export default function SliderFigure() {
   const onPick = useCallback((x) => setPick(x), []);
 
   useEffect(() => { fetch("data/slider.json").then((r) => r.json()).then(setD); }, []);
-  useEffect(() => () => clearInterval(playing.current), []);
 
   const m = d?.models.find((x) => x.key === mk);
   const walls = useMemo(() => {
@@ -62,22 +59,10 @@ export default function SliderFigure() {
   if (!d || !m) return <div className="sl ui">Loading…</div>;
   const last = d.stages.length - 1;
   // checkpoints are evenly spaced in training time: base, 25%, 50%, 75%, done
-  const go = (i) => { clearInterval(playing.current); setIsPlaying(false); setStage(i); };
+  const go = (i) => setStage(i);
   const at = (e) => {
     const r = railRef.current.getBoundingClientRect();
     return Math.max(0, Math.min(last, Math.round(((e.clientX - r.left) / r.width) * last)));
-  };
-
-  const play = () => {
-    clearInterval(playing.current);
-    let s = stage >= last ? 0 : stage;
-    setStage(s);
-    setIsPlaying(true);
-    playing.current = setInterval(() => {
-      s += 1;
-      setStage(s);
-      if (s >= last) { clearInterval(playing.current); setIsPlaying(false); }
-    }, 1100);
   };
 
   const fE = erasedPct(m.forget, stage), rE = erasedPct(m.retain, stage);
@@ -90,17 +75,12 @@ export default function SliderFigure() {
           label="Model"
           value={mk}
           options={d.models.map((x) => ({ value: x.key, label: x.name, icon: MODEL_ICON[x.key] }))}
-          onChange={(v) => { clearInterval(playing.current); setIsPlaying(false); setMk(v); setStage(0); choose(null); }}
+          onChange={(v) => { setMk(v); setStage(0); choose(null); }}
         />
         to forget {walls.forget.length} songs and books.
       </div>
 
       <div className="sl-control">
-        <button type="button" className="sl-play" onClick={play} aria-label={isPlaying ? "Playing" : "Play unlearning"}>
-          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-            {stage >= last && !isPlaying ? <path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" className="re" /> : <path d="M8 5.5v13l10.5-6.5z" />}
-          </svg>
-        </button>
         <div
           className="sl-steps" ref={railRef} role="slider" tabIndex={0}
           aria-label="Unlearning progress" aria-valuemin={0} aria-valuemax={last} aria-valuenow={stage} aria-valuetext={d.stages[stage]}
