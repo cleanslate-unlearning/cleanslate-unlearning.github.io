@@ -33,8 +33,8 @@
 .sl-big .v.ok { color: var(--gone-6); }
 .sl-big .v.bad { color: var(--mem-6); }
 
-.tiles-wrap { width: 100%; }
-.tiles-cv { display: block; width: 100%; cursor: pointer; touch-action: manipulation; }
+.tiles-wrap { width: 100%; display: flow-root; }
+.tiles-cv { display: block; margin: -4px; max-width: none; cursor: pointer; touch-action: manipulation; }
 
 .sl-legend { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 18px; font-size: 12px; color: var(--ink-2); }
 .sl-legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 3px; vertical-align: -1px; }

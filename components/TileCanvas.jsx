@@ -4,6 +4,7 @@
 // damage elsewhere). One animation loop handles the random fades and, when the layout
 // width changes, glides every tile from where it was on the page to its new spot.
 import { useEffect, useRef } from "react";
+const BLEED = 4;
 
 const GAP = 3;
 const FADE_MS = 600, FADE_SPREAD = 900;
@@ -121,9 +122,11 @@ export default function TileCanvas({ songs, stage, kind, pickId, onPick, onHover
     }
     Object.assign(s, { size, cols, w, h, origin, laidOut: true });
     const dpr = window.devicePixelRatio || 1;
-    c.width = Math.round(w * dpr);
-    c.height = Math.round(h * dpr);
-    c.style.height = `${h}px`;
+    // a little bleed on every side so the hover outline on edge tiles is not clipped
+    c.width = Math.round((w + 2 * BLEED) * dpr);
+    c.height = Math.round((h + 2 * BLEED) * dpr);
+    c.style.width = `${w + 2 * BLEED}px`;
+    c.style.height = `${h + 2 * BLEED}px`;
     kick();
   }
 
@@ -167,8 +170,8 @@ export default function TileCanvas({ songs, stage, kind, pickId, onPick, onHover
     if (!c) return;
     const ctx = c.getContext("2d");
     const dpr = window.devicePixelRatio || 1;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, s.w, s.h);
+    ctx.setTransform(dpr, 0, 0, dpr, BLEED * dpr, BLEED * dpr);
+    ctx.clearRect(-BLEED, -BLEED, s.w + 2 * BLEED, s.h + 2 * BLEED);
     s.pattern ??= hatch(ctx);
     const r = 3, z = s.size;
     const { pickId: pid, songs: ws } = props.current;
@@ -203,7 +206,7 @@ export default function TileCanvas({ songs, stage, kind, pickId, onPick, onHover
     const s = st.current;
     if (!s) return -1;
     const rect = cv.current.getBoundingClientRect();
-    const px = e.clientX - rect.left, py = e.clientY - rect.top;
+    const px = e.clientX - rect.left - BLEED, py = e.clientY - rect.top - BLEED;
     const col = Math.floor(px / (s.size + GAP)), row = Math.floor(py / (s.size + GAP));
     if (col < 0 || col >= s.cols || px % (s.size + GAP) > s.size || py % (s.size + GAP) > s.size) return -1;
     const i = row * s.cols + col;
