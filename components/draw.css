@@ -226,3 +226,9 @@
     font: 500 13.5px var(--sans); color: var(--link); text-decoration: underline; text-underline-offset: 3px;
   }
 }
+/* the smallest phones (320px): tighten the release timeline so both labels fit on one line */
+@media (max-width: 360px) {
+  .pair .when { gap: 6px; font-size: 11px; }
+  .pair .when .pt { gap: 4px; }
+  .pair .when .ln { min-width: 10px; }
+}

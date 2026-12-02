@@ -1,6 +1,6 @@
 "use client";
 // Figure: drag to unlearn. Every tile is one song or book the model can reproduce.
-// Left wall: the works we asked it to forget. Right wall: everything else it extractable.
+// Left wall: the works we asked it to forget. Right wall: everything else it can reproduce.
 // The slider steps through real checkpoints of evaluation-aware SimNPO unlearning.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { memLevel } from "./lyrics";

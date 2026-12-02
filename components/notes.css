@@ -4,6 +4,7 @@
   vertical-align: super; line-height: 0; cursor: pointer;
 }
 .nm:hover, .nm.on { text-decoration: underline; text-underline-offset: 2px; }
+.nm:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; border-radius: 2px; }
 
 /* the note: in the right margin when there is room… */
 .sidenote {

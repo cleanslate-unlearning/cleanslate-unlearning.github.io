@@ -39,11 +39,17 @@ export function Cite({ k }) {
 
 export function Note({ n, children }) {
   const [open, setOpen] = useState(false);
+  const toggle = () => setOpen((o) => !o);
   return (
     <>
-      <button type="button" className={`nm${open ? " on" : ""}`} aria-expanded={open} aria-label={`Note ${n}`} onClick={() => setOpen((o) => !o)}>
+      {/* a real <button> is always an inline block, so a line could break right before the mark and leave it
+          alone at the start of the next line; an inline span with button semantics stays glued to the word */}
+      <span
+        role="button" tabIndex={0} className={`nm${open ? " on" : ""}`} aria-expanded={open} aria-label={`Note ${n}`}
+        onClick={toggle} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } }}
+      >
         {n}
-      </button>
+      </span>
       <span className={`sidenote${open ? " open" : ""}`} role="note">
         <span className="sn-n">{n}</span> {children}
       </span>

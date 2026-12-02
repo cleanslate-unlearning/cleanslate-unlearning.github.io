@@ -195,3 +195,5 @@ b, strong { font-weight: 500; }
 .tldr-k { font-weight: 500; margin-right: 4px; }
 h2 .num { font: inherit; color: var(--ink-3); vertical-align: baseline; margin-right: 0.35em; }
 h2 .num::after { content: "."; }
+/* phones: a narrow justified column opens wide gaps between words, so the abstract goes ragged-right there */
+@media (max-width: 640px) { .abstract { text-align: left; hyphens: manual; } }
