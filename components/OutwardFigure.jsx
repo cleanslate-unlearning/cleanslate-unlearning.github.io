@@ -152,7 +152,7 @@ export default function OutwardFigure() {
                   <>
                     <text x={L - 14} y={b.y0 + b.h / 2 - 2} textAnchor="end" className="ow-band">{b.g}</text>
                     <text x={L - 14} y={b.y0 + b.h / 2 + 13} textAnchor="end" className="ow-band n">
-                      {b.n} documents{b.whole ? `, ${b.whole} whole` : ""}
+                      {b.n} documents
                     </text>
                   </>
                 )}
