@@ -3,7 +3,8 @@
 .pp {
   position: relative; display: flex; align-items: flex-start; gap: 14px; width: 100%; box-sizing: border-box;
   margin: 0 0 28px; padding: 14px 8px 14px 16px;
-  background: #fff; border: 2px solid var(--ink-1); box-shadow: 4px 4px 0 var(--mem-5);
+  background: #fff radial-gradient(circle, #d3d8de 0.9px, transparent 1.2px) 3px 3px / 9px 9px;
+  border: 2px solid var(--ink-1); box-shadow: 4px 4px 0 var(--mem-5);
   animation: pp-hop 5s cubic-bezier(.3,.7,.3,1) 1.2s infinite;
 }
 .pp:hover { animation-play-state: paused; }
