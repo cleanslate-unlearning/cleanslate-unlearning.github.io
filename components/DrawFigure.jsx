@@ -12,7 +12,7 @@ const GAME_LINES = 18;
 export default function DrawFigure() {
   const [d, setD] = useState(null);
   useEffect(() => { fetch("data/time.json").then((r) => r.json()).then(setD); }, []);
-  if (!d) return <div className="dr ui">Loading…</div>;
+  if (!d) return <div className="dr ui loading">Loading…</div>;
   return (
     <div className="dr ui">
       <DrawIt d={d} />
@@ -133,6 +133,7 @@ const PAPER = [
 
 function Borrowed() {
   const [docs, setDocs] = useState(null);
+  const [open, setOpen] = useState({}); // phones show one document per song until asked for more
   useEffect(() => { fetch("data/paper_docs.json").then((r) => r.json()).then(setDocs); }, []);
   return (
     <section className="dr-2">
@@ -160,7 +161,7 @@ function Borrowed() {
                 <span className="ln" />
                 <span className="pt"><i className="d song" />song released <b>{p.y}</b></span>
               </div>
-              <div className="cards">
+              <div className={`cards${open[p.k] ? " open" : ""}`}>
                 {(hit?.docs ?? []).map((x, i) => {
                   const [a, b] = x.at, before = x.snippet.slice(0, a), after = x.snippet.slice(b);
                   // about two lines either side of the match, so the phrase is always in view
@@ -174,6 +175,11 @@ function Borrowed() {
                   );
                 })}
               </div>
+              {(hit?.docs?.length ?? 0) > 1 && (
+                <button className="more-docs" onClick={() => setOpen((o) => ({ ...o, [p.k]: !o[p.k] }))}>
+                  {open[p.k] ? "Show fewer" : `Show ${hit.docs.length - 1} more document${hit.docs.length > 2 ? "s" : ""}`}
+                </button>
+              )}
             </article>
           );
         })}

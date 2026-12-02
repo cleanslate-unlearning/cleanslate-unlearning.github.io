@@ -112,12 +112,12 @@ figure.viz figcaption b { color: var(--ink-1); font-weight: 500; }
 
 /* reserve each figure's height while its data loads, so nothing below it jumps */
 .sl.ui { min-height: 882px; }
-.flame.ui { min-height: 754px; }
+.flame.ui.loading { min-height: 754px; }
 .ow.ui { min-height: 507px; }
 .tm.ui { min-height: 669px; }
 @media (max-width: 640px) {
   .sl.ui { min-height: 1055px; }
-  .flame.ui { min-height: 1170px; }
+  .flame.ui.loading { min-height: 1170px; }
   .ow.ui { min-height: 788px; }
   .tm.ui { min-height: 754px; }
 }
