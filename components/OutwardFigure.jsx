@@ -1,24 +1,37 @@
 "use client";
-// Figure: where one song's text lives in the training data. Every dot is one of the 147
-// mid-training documents that share at least five consecutive words with Never Gonna Give You Up.
-// x: the line of the song the shared words come from (lines in order of first appearance, so a
-// repeated chorus counts once). y: the document's source. Filled dots copy a whole line or more;
-// hollow ones share only a short, common phrase. Pages we photographed sit in a gallery below,
-// each tied to its dot.
+// Figure: where one song's text lives in the training data, as a cluster map. Every dot is one of
+// the 147 mid-training documents that share at least five consecutive words with Never Gonna Give
+// You Up, grouped by source. Filled dots copy a whole line or more; hollow ones share only a short,
+// common phrase. Pages we photographed are pinned beside their cloud, tied to their dot.
+// Desktop: one framed map, laid out on a 680 x 600 canvas so nothing overlaps.
+// Phones: one small cloud per source in a two-column grid, pages in a gallery underneath.
 import { useEffect, useMemo, useRef, useState } from "react";
 import "./outward.css";
 
-// sections of the song, as ranges of line index (lines in order of first appearance)
-const SECTIONS = [
-  { name: "Verse 1", short: "Verse", a: 0, b: 3 },
-  { name: "Pre-chorus", short: "Pre", a: 4, b: 5 },
-  { name: "Chorus", short: "Chorus", a: 6, b: 11 },
-  { name: "Verse 2", short: "Verse", a: 12, b: 15 },
-  { name: "Pre-chorus", short: "Pre", a: 16, b: 17 },
-];
-const NLINES = 18;
+const DW = 680, DH = 600;
+// cloud centres and page slots, in canvas pixels
+const CENTRES = {
+  Code: [180, 120],
+  Reddit: [330, 100],
+  "Entertainment & games": [560, 200],
+  "Literature & fiction": [478, 430],
+  "Other web": [180, 470],
+  "Synthetic Q&A": [340, 480],
+  "Instruction data": [80, 300],
+};
+const LABEL = { Reddit: "above", "Entertainment & games": "left" }; // default: below the cloud
+const SLOTS = {
+  "github.com": [62, 52],
+  "reddit.com": [474, 55],
+  "upjoke.com": [620, 52],
+  "cbr.com": [620, 345],
+  "animenewsnetwork.com": [620, 462],
+  "bluebirdbanter.com": [62, 425],
+};
+const HUB = [340, 300];
 
 const href = (p) => (p.arch ? `https://web.archive.org/web/${p.arch.replaceAll("-", "")}/${p.url}` : p.url);
+const order = (a, b) => (b.real ? 1 : 0) - (a.real ? 1 : 0) || (b.shot ? 1 : 0) - (a.shot ? 1 : 0) || b.w - a.w;
 
 function rnd(s) {
   let h = 2166136261;
@@ -26,12 +39,21 @@ function rnd(s) {
   return ((h >>> 0) % 10000) / 10000;
 }
 
+// a sunflower spiral, in pixels: dense, round, whole-line copies in the middle
+function spiral(list, step) {
+  return [...list].sort(order).map((p, i) => {
+    const r = step * Math.sqrt(i + 0.5);
+    const t = i * 2.39996 + (rnd(String(p.ix)) - 0.5) * 0.3;
+    return { p, dx: r * Math.cos(t), dy: r * Math.sin(t) };
+  });
+}
+
 export default function OutwardFigure() {
   const [pts, setPts] = useState(null);
   const [tip, setTip] = useState(null); // {p, x, y} on hover, {p, sheet: true} on touch
-  const [hl, setHl] = useState(null); // ix of the document whose dot and page card are linked
+  const [hl, setHl] = useState(null);
   const [touch, setTouch] = useState(false);
-  const [W, setW] = useState(680);
+  const [W, setW] = useState(DW);
   const box = useRef(null);
 
   useEffect(() => { fetch("data/scatter.json").then((r) => r.json()).then(setPts); }, []);
@@ -46,65 +68,36 @@ export default function OutwardFigure() {
   }, [pts]);
 
   const narrow = W < 560;
-  const dot = narrow ? 8 : 9; // dot diameter
-  const L = narrow ? 2 : 150; // left margin: band labels sit here on desktop, inside the band on phones
-  const R = 4;
-  const cw = (W - L - R) / NLINES; // width of one song line
-  const xOf = (at) => L + (at + 0.5) * cw;
+  const k = W / DW; // canvas scale (desktop)
+  const H = Math.round(DH * k);
 
-  // each source is a band; inside it, documents pack around their song line and any that
-  // collide are pushed apart, so clusters stay round and dots never overlap
-  const layout = useMemo(() => {
-    if (!pts) return null;
+  const groups = useMemo(() => {
+    if (!pts) return [];
     const byG = {};
     for (const p of pts) (byG[p.g] ??= []).push(p);
-    const groups = Object.entries(byG).sort((a, b) => b[1].length - a[1].length);
-    const step = dot * 0.68;
-    const minD = dot + 1.2;
-    const labelH = narrow ? 18 : 0;
-    let y0 = 0;
-    const bands = [], dots = [];
-    for (const [g, list] of groups) {
-      const cells = {};
-      for (const p of list) (cells[p.at] ??= []).push(p);
-      const biggest = Math.max(...Object.values(cells).map((c) => c.length));
-      const h = labelH + Math.max(34, Math.ceil(2 * step * Math.sqrt(biggest) + dot + 12));
-      const cy = y0 + labelH + (h - labelH) / 2;
-      const mine = [];
-      for (const [at, c] of Object.entries(cells)) {
-        c.sort((a, b) => (b.real ? 1 : 0) - (a.real ? 1 : 0) || b.w - a.w).forEach((p, i) => {
-          const r = step * Math.sqrt(i + (i ? 0.5 : 0));
-          const t = i * 2.39996 + rnd(String(p.ix)) * 0.4;
-          mine.push({ p, tx: xOf(+at), x: xOf(+at) + r * Math.cos(t), y: cy + r * Math.sin(t) });
-        });
-      }
-      const top = y0 + labelH + dot / 2 + 3, bot = y0 + h - dot / 2 - 3;
-      for (let it = 0; it < 80; it++) {
-        for (let i = 0; i < mine.length; i++)
-          for (let j = i + 1; j < mine.length; j++) {
-            const a = mine[i], b = mine[j];
-            const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.01;
-            if (d < minD) {
-              const m = (minD - d) / 2, ux = dx / d, uy = dy / d;
-              a.x -= ux * m; a.y -= uy * m; b.x += ux * m; b.y += uy * m;
-            }
-          }
-        for (const q of mine) {
-          q.x += (q.tx - q.x) * 0.02; // a gentle pull back to its song line
-          q.y = Math.min(bot, Math.max(top, q.y));
-          q.x = Math.min(W - R - dot / 2, Math.max(L + dot / 2, q.x));
-        }
-      }
-      bands.push({ g, n: list.length, whole: list.filter((p) => p.real).length, y0, h });
-      dots.push(...mine);
-      y0 += h;
-    }
-    return { bands, dots, H: y0 };
-  }, [pts, W, narrow, dot, L, cw]);
+    return Object.entries(byG)
+      .map(([g, list]) => ({ g, list, n: list.length, whole: list.filter((p) => p.real).length }))
+      .sort((a, b) => b.n - a.n);
+  }, [pts]);
 
-  const AX = 52; // room under the plot for the song axis
-  const ready = pts && layout;
-  const shots = ready ? layout.dots.filter((d) => d.p.shot).sort((a, b) => a.y - b.y || a.x - b.x).map((d) => d.p) : [];
+  // desktop: every dot's position on the map, and each cloud's extent for its label
+  const map = useMemo(() => {
+    if (narrow || !groups.length) return null;
+    const dots = [], ext = {};
+    for (const { g, list } of groups) {
+      const [cx, cy] = CENTRES[g];
+      for (const d of spiral(list, 9)) {
+        const x = cx * k + d.dx, y = cy * k + d.dy;
+        dots.push({ p: d.p, x, y });
+        const e = (ext[g] ??= { l: x, r: x, t: y, b: y });
+        e.l = Math.min(e.l, x); e.r = Math.max(e.r, x); e.t = Math.min(e.t, y); e.b = Math.max(e.b, y);
+      }
+    }
+    return { dots, ext };
+  }, [groups, narrow, k]);
+
+  if (!pts) return <div className="ow ui" ref={box}>Loading…</div>;
+  const shots = pts.filter((p) => p.shot);
 
   const show = (p, e) => {
     setHl(p.ix);
@@ -115,115 +108,132 @@ export default function OutwardFigure() {
   // leaving a dot clears only the hover tooltip; on a phone the tap that opens the sheet is
   // followed by mouseleave/blur, which must not close it again
   const hide = () => { setTip((t) => (t?.sheet ? t : null)); setHl((h) => (tip?.sheet ? h : null)); };
+  const dotProps = (p) => ({
+    tabIndex: 0,
+    role: "button",
+    "aria-label": `${p.host ?? p.g}: “${p.line}”`,
+    className: `ow-dot${p.real ? " real" : ""}${p.shot ? " shot" : ""}${p.url ? "" : " nolink"}${hl === p.ix ? " on" : ""}`,
+    onMouseEnter: (e) => show(p, e),
+    onMouseLeave: hide,
+    onFocus: (e) => show(p, e),
+    onBlur: hide,
+    onClick: () => (touch ? setTip({ p, sheet: true }) : p.url && window.open(href(p), "_blank", "noopener")),
+  });
 
   return (
-    <div className="ow ui">
-      <div className="ow-head">
-        <img src="covers/b9bb555ab4913dfeaafb409555e8f543f5180fc6.jpg" alt="" width="44" height="44" />
-        <div>
-          <div className="t">Never Gonna Give You Up</div>
-          <div className="a">Rick Astley, 1987</div>
-        </div>
-      </div>
-
-      <div className="ow-plot" ref={box}>
-        {!ready ? (
-          <div className="loading">Loading…</div>
-        ) : (
-          <svg width={W} height={layout.H + AX} role="img" aria-label="Documents sharing text with the song, by source and by the line of the song they share">
+    <div className="ow ui" ref={box}>
+      {narrow ? (
+        <>
+          <div className="ow-head">
+            <img src="covers/b9bb555ab4913dfeaafb409555e8f543f5180fc6.jpg" alt="" width="40" height="40" />
+            <div>
+              <div className="t">Never Gonna Give You Up</div>
+              <div className="a">Rick Astley, 1987</div>
+            </div>
+          </div>
+          <div className="ow-grid">
+            {groups.map(({ g, list, n, whole }) => {
+              const step = 8.5, dot = 11;
+              const ds = spiral(list, step);
+              const R = Math.max(...ds.map((d) => Math.hypot(d.dx, d.dy))) + dot / 2 + 2;
+              const S = Math.ceil(2 * R);
+              return (
+                <div key={g} className="ow-cell">
+                  <svg width={S} height={S} viewBox={`${-S / 2} ${-S / 2} ${S} ${S}`}>
+                    {ds.map(({ p, dx, dy }) => <circle key={p.ix} cx={dx} cy={dy} r={dot / 2} {...dotProps(p)} />)}
+                  </svg>
+                  <div className="ow-label">
+                    {g}
+                    <span>{n} documents{whole ? `, ${whole} whole` : ""}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </>
+      ) : (
+        <div className="ow-map" style={{ height: H }}>
+          <svg width={W} height={H} className="ow-svg">
             <defs>
               <pattern id="ow-grid" width="12" height="12" patternUnits="userSpaceOnUse">
                 <circle cx="6" cy="6" r="0.9" fill="var(--blank-hover)" />
               </pattern>
             </defs>
-            {SECTIONS.filter((s) => s.name === "Chorus").map((s) => (
-              <rect key="ch" x={L + s.a * cw} y={0} width={(s.b - s.a + 1) * cw} height={layout.H} fill="var(--cor-1)" />
-            ))}
-            <rect x={L} y={0} width={W - L - R} height={layout.H} fill="url(#ow-grid)" />
-
-            {layout.bands.map((b, i) => (
-              <g key={b.g}>
-                {i > 0 && <line x1={L} x2={W - R} y1={b.y0} y2={b.y0} stroke="var(--rule)" />}
-                {narrow ? (
-                  <text x={L + 4} y={b.y0 + 14} className="ow-band">
-                    {b.g} <tspan className="n">{b.n}</tspan>
-                  </text>
-                ) : (
-                  <>
-                    <text x={L - 14} y={b.y0 + b.h / 2 - 2} textAnchor="end" className="ow-band">{b.g}</text>
-                    <text x={L - 14} y={b.y0 + b.h / 2 + 13} textAnchor="end" className="ow-band n">
-                      {b.n} documents{b.whole ? `, ${b.whole} whole` : ""}
-                    </text>
-                  </>
-                )}
-              </g>
-            ))}
-
-            {!narrow && <line x1={L} x2={L} y1={0} y2={layout.H} className="ow-ax" />}
-            <line x1={L} x2={W - R} y1={layout.H} y2={layout.H} className="ow-ax" />
-            {Array.from({ length: NLINES }, (_, i) => (
-              <line key={i} x1={xOf(i)} x2={xOf(i)} y1={layout.H} y2={layout.H + 4} className="ow-ax thin" />
-            ))}
-            {SECTIONS.map((s, i) => {
-              const x0 = L + s.a * cw + 2, x1 = L + (s.b + 1) * cw - 2;
-              return (
-                <g key={i}>
-                  <path d={`M${x0} ${layout.H + 12} v4 H${x1} v-4`} className="ow-ax thin" fill="none" />
-                  <text x={(x0 + x1) / 2} y={layout.H + 31} textAnchor="middle" className={`ow-sec${s.name === "Chorus" ? " ch" : ""}`}>
-                    {narrow ? s.short : s.name}
-                  </text>
-                </g>
-              );
+            <rect x="0" y="0" width={W} height={H} fill="url(#ow-grid)" />
+            <path d={`M0.75 0 V${H - 0.75} H${W}`} className="ow-ax" fill="none" />
+            {shots.map((p) => {
+              const d = map.dots.find((q) => q.p.ix === p.ix);
+              const s = SLOTS[p.host];
+              return d && s ? <line key={p.ix} x1={s[0] * k} y1={s[1] * k} x2={d.x} y2={d.y} className="ow-lead" /> : null;
             })}
-            <text x={L + (W - L - R) / 2} y={layout.H + AX - 3} textAnchor="middle" className="ow-axt">line of the song the shared words come from</text>
-
-            {layout.dots.map(({ p, x, y }) => (
-              <circle
-                key={p.ix}
-                cx={x}
-                cy={y}
-                r={dot / 2}
-                tabIndex={0}
-                role="button"
-                aria-label={`${p.host ?? p.g}: “${p.line}”`}
-                className={`ow-dot${p.real ? " real" : ""}${p.shot ? " shot" : ""}${p.url ? "" : " nolink"}${hl === p.ix ? " on" : ""}`}
-                onMouseEnter={(e) => show(p, e)}
-                onMouseLeave={hide}
-                onFocus={(e) => show(p, e)}
-                onBlur={hide}
-                onClick={() => (touch ? setTip({ p, sheet: true }) : p.url && window.open(href(p), "_blank", "noopener"))}
-              />
-            ))}
+            {map.dots.map(({ p, x, y }) => <circle key={p.ix} cx={x} cy={y} r={4.5} {...dotProps(p)} />)}
           </svg>
-        )}
-      </div>
+
+          {groups.map(({ g, n, whole }) => {
+            const e = map.ext[g], [cx, cy] = CENTRES[g], side = LABEL[g] ?? "below";
+            const style =
+              side === "left" ? { left: e.l - 12, top: cy * k, transform: "translate(-100%, -50%)", textAlign: "right" }
+              : side === "above" ? { left: cx * k, top: e.t - 10, transform: "translate(-50%, -100%)" }
+              : { left: cx * k, top: e.b + 10, transform: "translateX(-50%)" };
+            return (
+              <div key={g} className="ow-label" style={style}>
+                {g}
+                <span>{n} documents{whole ? `, ${whole} whole` : ""}</span>
+              </div>
+            );
+          })}
+
+          <div className="ow-hub" style={{ left: HUB[0] * k, top: HUB[1] * k }}>
+            <img src="covers/b9bb555ab4913dfeaafb409555e8f543f5180fc6.jpg" alt="" width="34" height="34" />
+            <div>
+              <div className="t">Never Gonna Give You Up</div>
+              <div className="a">Rick Astley, 1987</div>
+            </div>
+          </div>
+
+          {shots.map((p) => {
+            const s = SLOTS[p.host];
+            if (!s) return null;
+            const rot = (rnd(String(p.ix) + "r") - 0.5) * 5;
+            return (
+              <a
+                key={p.ix}
+                className={`ow-thumb${hl === p.ix ? " on" : ""}`}
+                href={href(p)}
+                target="_blank"
+                rel="noreferrer"
+                style={{ left: s[0] * k, top: s[1] * k, "--r": `${rot}deg` }}
+                onMouseEnter={() => setHl(p.ix)}
+                onMouseLeave={() => setHl(null)}
+              >
+                <span className="bar"><i /><i /><i /><b>{p.host}</b></span>
+                <img src={p.shot} alt={`${p.host}: “${p.line}”`} loading="lazy" />
+              </a>
+            );
+          })}
+        </div>
+      )}
 
       <div className="ow-legend">
         <span><i className="sw real" /> copies a whole line or more</span>
         <span><i className="sw" /> shares only a short, common phrase</span>
-        <span><i className="sw shot" /> page shown below</span>
+        <span><i className="sw shot" /> {narrow ? "page shown below" : "page shown on the map"}</span>
       </div>
 
-      <div className="ow-gallery">
-        {shots.map((p) => (
-          <a
-            key={p.ix}
-            className={`ow-card${hl === p.ix ? " on" : ""}`}
-            href={href(p)}
-            target="_blank"
-            rel="noreferrer"
-            onMouseEnter={() => setHl(p.ix)}
-            onMouseLeave={() => setHl(null)}
-          >
-            <span className="bar"><i /><i /><i /><b>{p.host}</b></span>
-            <img src={p.shot} alt={`${p.host}: “${p.line}”`} loading="lazy" />
-            <span className="cap">
-              <span className="g">{p.g}{p.arch ? ", archived" : ""}</span>
-              <span className="q">“{p.line.split("\n")[0]}”</span>
-            </span>
-          </a>
-        ))}
-      </div>
+      {narrow && (
+        <div className="ow-gallery">
+          {shots.map((p) => (
+            <a key={p.ix} className={`ow-card${hl === p.ix ? " on" : ""}`} href={href(p)} target="_blank" rel="noreferrer">
+              <span className="bar"><i /><i /><i /><b>{p.host}</b></span>
+              <img src={p.shot} alt={`${p.host}: “${p.line}”`} loading="lazy" />
+              <span className="cap">
+                <span className="g">{p.g}{p.arch ? ", archived" : ""}</span>
+                <span className="q">“{p.line.split("\n")[0]}”</span>
+              </span>
+            </a>
+          ))}
+        </div>
+      )}
 
       {tip && !tip.sheet && (
         <div className="ow-tip" style={{ left: Math.min(Math.max(tip.x, 130), window.innerWidth - 130), top: tip.y + 8 }}>
